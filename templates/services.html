@@ -1,1 +1,205 @@
-{% extends 'base.html' %}{% from 'macros.html' import icon with context %}{% block title %}Shipping services · FabsExpress{% endblock %}{% block content %}<section class="page-hero"><div class="wrap"><div class="eyebrow">THE RIGHT SERVICE FOR YOUR JOURNEY</div><h1>Across town. Across borders.</h1><p>Arrange domestic deliveries, regional transport, imports and exports from one shipping account.</p></div></section><div class="wrap page-section"><section id="domestic" class="service-feature"><img src="{{ url_for('static',filename='images/truck.jpg') }}" alt="Road freight transport"><div><div class="eyebrow">01 / DOMESTIC SHIPPING</div><h2>Make your next<br>local delivery simpler.</h2><p>Book a collection and delivery within Kenya. Enter the pickup location, recipient address and parcel details, then review the available service and charges.</p><ul class="check-list"><li>{{ icon('check') }} Collection and delivery details in one booking</li><li>{{ icon('check') }} Warehouse and transit status updates</li><li>{{ icon('check') }} Downloadable shipment documents</li></ul><a class="btn btn-primary" href="{{ url_for('ship') }}">Arrange a domestic delivery {{ icon('arrow') }}</a></div></section><section id="regional" class="service-feature"><img src="{{ url_for('static',filename='images/warehouse.jpg') }}" alt="Warehouse logistics"><div><div class="eyebrow">02 / REGIONAL DELIVERY</div><h2>Connect your business<br>across the region.</h2><p>Request shipments to Uganda, Tanzania, Rwanda, Burundi and Zambia. Our operations team confirms the route, cargo requirements and transit estimate before dispatch.</p><p>For cross-border goods, prepare an accurate contents description, declared value and any required commercial invoice or permit.</p><a class="btn btn-primary" href="{{ url_for('rates') }}">Check a regional route {{ icon('arrow') }}</a></div></section><section id="international" class="service-feature"><img src="{{ url_for('static',filename='images/port.jpg') }}" alt="Shipping containers at a port"><div><div class="eyebrow">03 / IMPORT & EXPORT</div><h2>There’s a world<br>beyond your doorstep.</h2><p>Select an origin and destination from the country directory to request an international shipment. Availability depends on the route, cargo, carrier acceptance and applicable requirements.</p><p>Operations will confirm the quote and arrangements before collection. If a journey is handed to a contracted carrier, its reference is saved with your shipment.</p><a class="btn btn-primary" href="{{ url_for('ship') }}">Request an international quote {{ icon('arrow') }}</a></div></section><div class="notice info">FabsExpress is independently operated. Service requests and the country directory do not guarantee carrier coverage or customs acceptance. Your accepted quote confirms the available route and service.</div></div>{% endblock %}
+{% extends 'base.html' %}
+{% from 'macros.html' import icon with context %}
+{% block title %}Sourcing, freight & logistics services · FabsExpress{% endblock %}
+{% block head %}
+{{ super() }}
+<style nonce="{{ nonce }}">
+/* BEGIN EMBEDDED SHARED STYLES */
+/* This shared source is embedded in each delivered template. No CSS file is required. */
+.fxp-page { --p-ink:#172129; --p-muted:#64717a; --p-line:#dce2e1; --p-paper:#f5f6f3; --p-red:#c92532; color:var(--p-ink); background:#fff; }
+.fxp-wrap { width:100%; max-width:1360px; padding-inline:44px; margin-inline:auto; }
+.fxp-intro { padding:29px 0 48px; background:var(--p-paper); border-bottom:1px solid var(--p-line); }
+.fxp-breadcrumb { display:flex; flex-wrap:wrap; align-items:center; gap:12px; color:var(--p-muted); font-size:10px; margin-bottom:34px; }
+.fxp-breadcrumb a:hover { color:var(--p-red); text-decoration:underline; }
+.fxp-eyebrow { display:block; color:var(--p-red); font-size:9px; font-weight:700; line-height:1.6; letter-spacing:1.8px; margin-bottom:16px; }
+.fxp-intro h1 { font-size:clamp(34px,4.2vw,57px); font-weight:600; line-height:1.08; letter-spacing:-.055em; margin:0 0 18px; overflow-wrap:anywhere; }
+.fxp-intro h1 span { color:#6d7b83; }
+.fxp-intro p { color:var(--p-muted); font-size:13px; line-height:1.85; max-width:650px; }
+.fxp-intro-row { display:flex; justify-content:space-between; align-items:flex-end; gap:28px; }
+.fxp-section { padding-block:49px 70px; }
+.fxp-columns { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:28px; align-items:start; }
+.fxp-stack { display:flex; flex-direction:column; gap:24px; min-width:0; }
+.fxp-card { border:1px solid var(--p-line); border-radius:7px; padding:30px; background:#fff; min-width:0; }
+.fxp-card > h2, .fxp-card-head h2 { font-size:23px; line-height:1.25; font-weight:600; letter-spacing:-.035em; margin-bottom:20px; }
+.fxp-card h3 { font-size:16px; line-height:1.5; letter-spacing:-.02em; }
+.fxp-card-head { display:flex; align-items:center; justify-content:space-between; gap:18px; margin-bottom:21px; }
+.fxp-card-head h2 { margin:0; }
+.fxp-card-head p { font-size:11px; color:var(--p-muted); margin-top:7px; }
+.fxp-subtle { color:var(--p-muted); font-size:12px; line-height:1.8; }
+.fxp-note { color:var(--p-muted); font-size:10px; line-height:1.8; margin-top:15px; }
+.fxp-note a { color:var(--p-ink); text-decoration:underline; text-underline-offset:3px; }
+.fxp-actions { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+.fxp-btn { display:inline-flex; justify-content:center; align-items:center; gap:12px; min-height:47px; padding:13px 19px; border:1px solid transparent; border-radius:4px; font-size:12px; font-weight:600; line-height:1.5; text-decoration:none; transition:background .15s,border-color .15s; }
+.fxp-btn .icon,.fxp-btn .fx-icon { width:17px; height:17px; }
+.fxp-btn--red { background:var(--p-red); color:#fff; }
+.fxp-btn--red:hover { background:#a31d29; }
+.fxp-btn--dark { background:var(--p-ink); color:#fff; }
+.fxp-btn--dark:hover { background:#35464f; }
+.fxp-btn--line { background:#fff; color:var(--p-ink); border-color:#cfd8d9; }
+.fxp-btn--line:hover { border-color:var(--p-red); color:var(--p-red); }
+.fxp-btn--small { min-height:37px; padding:8px 12px; font-size:10px; }
+.fxp-btn--full { width:100%; }
+.fxp-btn:disabled { opacity:.55; cursor:not-allowed; }
+.fxp-link { display:inline-flex; align-items:center; gap:10px; font-size:12px; font-weight:600; color:var(--p-red); }
+.fxp-link .icon,.fxp-link .fx-icon { width:16px; height:16px; }
+.fxp-link:hover { text-decoration:underline; text-underline-offset:4px; }
+.fxp-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:19px; }
+.fxp-field { display:flex; flex-direction:column; gap:8px; font-size:11px; font-weight:600; color:#3e4f59; min-width:0; }
+.fxp-field input,.fxp-field select,.fxp-field textarea { width:100%; min-width:0; min-height:48px; border:1px solid #cbd4d8; border-radius:4px; background:#fff; color:var(--p-ink); padding:12px 13px; font-size:14px; font-weight:400; line-height:1.55; }
+.fxp-field textarea { resize:vertical; }
+.fxp-field input::placeholder,.fxp-field textarea::placeholder { color:#75828b; }
+.fxp-field input:focus,.fxp-field select:focus,.fxp-field textarea:focus { outline:2px solid #ca263333; outline-offset:1px; border-color:var(--p-red); }
+.fxp-field small { font-size:10px; line-height:1.6; font-weight:400; color:var(--p-muted); }
+.fxp-full { grid-column:1/-1; }
+.fxp-form-foot { margin-top:26px; padding-top:23px; border-top:1px solid var(--p-line); display:flex; flex-wrap:wrap; align-items:center; gap:20px; }
+.fxp-form-foot p { font-size:10px; color:var(--p-muted); line-height:1.7; max-width:290px; }
+.fxp-form-foot a:not(.fxp-btn) { text-decoration:underline; }
+.fxp-icon-tile { display:grid; place-items:center; width:45px; height:45px; border:1px solid var(--p-line); border-radius:5px; color:var(--p-red); background:var(--p-paper); flex-shrink:0; }
+.fxp-icon-tile .icon,.fxp-icon-tile .fx-icon { width:23px; height:23px; }
+.fxp-list { padding:0; margin:20px 0; list-style:none; }
+.fxp-list li { display:flex; gap:10px; align-items:flex-start; font-size:12px; color:var(--p-muted); line-height:1.8; padding:7px 0; }
+.fxp-list .icon,.fxp-list .fx-icon { width:16px; height:20px; color:var(--p-red); flex-shrink:0; }
+.fxp-notice { background:#f1f5f6; border:1px solid #dbe4e7; border-left:3px solid #748e9c; border-radius:3px; color:#435c69; padding:16px 18px; font-size:12px; line-height:1.8; }
+.fxp-notice p { margin-top:6px; }
+.fxp-notice--success { background:#eef7f1; border-color:#d6e9dc; border-left-color:#318457; color:#246444; }
+.fxp-notice--warm { background:#fff8e9; border-color:#efe4ca; border-left-color:#b78124; color:#805c20; }
+.fxp-notice--error { background:#fff2f2; border-color:#f0d9dc; border-left-color:#c92532; color:#99313b; }
+.fxp-badge { display:inline-flex; align-items:center; gap:7px; border-radius:4px; padding:7px 10px; font-size:10px; font-weight:600; line-height:1.4; background:#edf1f3; color:#4b6271; white-space:nowrap; }
+.fxp-badge:before { content:''; width:5px; height:5px; border-radius:50%; background:currentColor; }
+.fxp-badge[data-state="awaiting_payment"],.fxp-badge[data-state="quote_requested"],.fxp-badge[data-state="pending"],.fxp-badge[data-state="unknown"],.fxp-badge[data-state="review"] { background:#fff4db; color:#805d1d; }
+.fxp-badge[data-state="in_transit"],.fxp-badge[data-state="out_for_delivery"],.fxp-badge[data-state="customs"] { background:#eaf2fb; color:#315f8d; }
+.fxp-badge[data-state="paid"],.fxp-badge[data-state="delivered"],.fxp-badge[data-state="booked"] { background:#eaf6ef; color:#286b46; }
+.fxp-badge[data-state="failed"],.fxp-badge[data-state="exception"],.fxp-badge[data-state="cancelled"] { background:#fff0f0; color:#ae3541; }
+.fxp-toolbar { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:18px; margin-bottom:22px; }
+.fxp-toolbar h2 { font-size:27px; font-weight:600; letter-spacing:-.035em; }
+.fxp-toolbar p { font-size:11px; color:var(--p-muted); margin-top:7px; }
+.fxp-search { display:flex; align-items:center; gap:11px; border:1px solid #cbd4d8; border-radius:4px; background:#fff; padding:0 13px; min-width:220px; }
+.fxp-search > .icon,.fxp-search > .fx-icon { width:17px; color:var(--p-muted); }
+.fxp-search input { border:0; background:none; min-height:45px; min-width:0; width:100%; padding:10px 0; font-size:13px; color:var(--p-ink); }
+.fxp-search:focus-within { outline:2px solid #ca263333; border-color:var(--p-red); }
+.fxp-search input:focus { outline:0; }
+.fxp-table-wrap { overflow-x:auto; border:1px solid var(--p-line); border-radius:5px; background:#fff; }
+.fxp-table { border-collapse:collapse; width:100%; text-align:left; font-size:12px; }
+.fxp-table th { background:var(--p-paper); color:#677780; font-weight:600; font-size:9px; line-height:1.6; letter-spacing:.7px; padding:16px 18px; white-space:nowrap; }
+.fxp-table td { padding:19px 18px; border-bottom:1px solid #e3e8e6; vertical-align:middle; line-height:1.65; }
+.fxp-table tbody tr:last-child td { border-bottom:0; }
+.fxp-table tbody tr:hover { background:#fafbf9; }
+.fxp-table small { display:block; color:var(--p-muted); font-size:10px; margin-top:5px; line-height:1.6; }
+.fxp-table strong { font-size:12px; font-weight:600; }
+.fxp-empty { padding:45px 25px; text-align:center; border:1px dashed #cbd5d7; border-radius:6px; background:#fafbf9; }
+.fxp-empty > .icon,.fxp-empty > .fx-icon { width:35px; height:35px; margin-bottom:18px; color:#73858f; }
+.fxp-empty h2,.fxp-empty h3 { font-size:23px; margin-bottom:12px; font-weight:600; }
+.fxp-empty p { font-size:12px; color:var(--p-muted); max-width:430px; margin:0 auto 22px; line-height:1.85; }
+.fxp-disclosure { border-bottom:1px solid var(--p-line); padding:0; }
+.fxp-disclosure summary { padding:18px 0; font-size:12px; line-height:1.6; }
+.fxp-disclosure p { font-size:12px; color:var(--p-muted); line-height:1.85; margin:0 0 18px; }
+.fxp-dark { background:#18252d; color:#fff; border-color:#18252d; }
+.fxp-dark .fxp-eyebrow { color:#ff9199; }
+.fxp-dark p { color:#c3d0d8; font-size:12px; line-height:1.85; }
+.fxp-rule { margin:23px 0; border:0; border-top:1px solid var(--p-line); }
+.fxp-sr { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); border:0; white-space:nowrap; }
+.fxp-page [hidden] { display:none!important; }
+.fxp-page button:focus-visible,.fxp-page a:focus-visible,.fxp-page summary:focus-visible { outline:3px solid #c92532; outline-offset:4px; }
+.fxp-page .fxp-dark a:focus-visible { outline-color:#ff9399; }
+@media (max-width:1080px) { .fxp-wrap { padding-inline:30px; } .fxp-columns { grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:22px; } .fxp-card { padding:25px; } }
+@media (max-width:850px) { .fxp-columns { grid-template-columns:1fr; } .fxp-intro-row { align-items:flex-start; flex-direction:column; } .fxp-section { padding-block:35px 50px; } }
+@media (max-width:600px) { .fxp-wrap { padding-inline:20px; } .fxp-intro { padding:23px 0 34px; } .fxp-breadcrumb { margin-bottom:27px; } .fxp-intro h1 { font-size:37px; } .fxp-intro p { font-size:12px; } .fxp-card { padding:23px 20px; } .fxp-card > h2,.fxp-card-head h2 { font-size:22px; } .fxp-form-grid { grid-template-columns:1fr; gap:17px; } .fxp-field input,.fxp-field select,.fxp-field textarea { font-size:16px; } .fxp-card-head { align-items:flex-start; } .fxp-toolbar { align-items:stretch; flex-direction:column; } .fxp-toolbar h2 { font-size:26px; } .fxp-search { min-width:0; width:100%; } .fxp-search input { font-size:16px; } .fxp-form-foot { align-items:stretch; flex-direction:column; gap:16px; } .fxp-form-foot .fxp-btn { width:100%; } .fxp-table td,.fxp-table th { padding:15px; } .fxp-actions { gap:9px; } .fxp-btn { font-size:11px; padding:12px 15px; } }
+@media (prefers-reduced-motion:reduce) { .fxp-page *, .fxp-page *:before,.fxp-page *:after { transition:none!important; animation:none!important; scroll-behavior:auto!important; } }
+@media print { .fxp-intro { padding:15px 0; } .fxp-section { padding:15px 0; } .fxp-wrap { padding:0; max-width:none; } .fxp-btn,.fxp-search { display:none!important; } .fxp-card { break-inside:avoid; } .fxp-table-wrap { overflow:visible; } }
+
+/* END EMBEDDED SHARED STYLES */
+.sv-hero { display:grid; grid-template-columns:1.05fr 1fr; align-items:center; gap:60px; }
+.sv-hero .fxp-eyebrow { margin-bottom:22px; }
+.sv-hero .fxp-actions { margin-top:27px; }
+.sv-photo { height:335px; position:relative; border-radius:6px; overflow:hidden; }
+.sv-photo img { height:100%; width:100%; object-fit:cover; }
+.sv-photo span { position:absolute; bottom:0; left:0; right:0; background:#172129eb; color:#fff; font-size:10px; letter-spacing:1.5px; padding:20px 25px; }
+.sv-filters { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 23px; }
+.sv-filters button { border:1px solid var(--p-line); background:#fff; color:#53636d; padding:9px 14px; border-radius:4px; font-size:11px; }
+.sv-filters button[aria-pressed="true"] { background:var(--p-ink); border-color:var(--p-ink); color:#fff; }
+.sv-count { margin:-7px 0 21px; font-size:11px; color:var(--p-muted); }
+.sv-grid { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+.sv-card { display:flex; flex-direction:column; padding:31px; border:1px solid var(--p-line); border-radius:6px; scroll-margin-top:110px; background:#fff; position:relative; }
+.sv-card-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:25px; }
+.sv-card-number { font-size:10px; color:#819099; letter-spacing:1px; }
+.sv-card .fxp-eyebrow { margin-bottom:9px; }
+.sv-card h3 { font-size:27px; font-weight:600; letter-spacing:-.04em; margin-bottom:15px; }
+.sv-card > p { font-size:12px; color:var(--p-muted); line-height:1.85; }
+.sv-card .fxp-list { margin:18px 0 21px; }
+.sv-card .fxp-disclosure { margin-top:auto; border-top:1px solid var(--p-line); }
+.sv-card .fxp-actions { margin-top:23px; }
+.sv-card:target { border-color:var(--p-red); box-shadow:0 0 0 2px #c9253212; }
+.sv-alias { position:absolute; top:0; scroll-margin-top:110px; }
+.sv-plan { background:var(--p-paper); border-top:1px solid var(--p-line); padding:48px 0; }
+.sv-plan-row { display:flex; align-items:center; justify-content:space-between; gap:35px; }
+.sv-plan h2 { font-size:34px; font-weight:600; line-height:1.13; margin-bottom:17px; }
+.sv-plan p { font-size:13px; color:var(--p-muted); max-width:660px; line-height:1.85; }
+.sv-plan .fxp-btn { flex-shrink:0; }
+@media (max-width:900px) { .sv-hero { gap:35px; } .sv-photo { height:310px; } .sv-card { padding:26px; } .sv-plan-row { align-items:flex-start; flex-direction:column; gap:24px; } }
+@media (max-width:680px) { .sv-hero { grid-template-columns:1fr; gap:29px; } .sv-photo { height:240px; } .sv-photo span { font-size:8px; padding:17px 20px; } .sv-grid { grid-template-columns:1fr; } .sv-card { padding:25px 22px; } .sv-card h3 { font-size:26px; } .sv-card .fxp-actions .fxp-btn { width:100%; } .sv-plan h2 { font-size:30px; } }
+</style>
+{% endblock %}
+{% block content %}
+{% set service_groups = {'sourcing':'source','sea-freight':'freight','air-freight':'freight','consolidation':'freight','warehousing':'storage','customs':'clearance','domestic':'delivery','regional':'delivery'} %}
+<div class="fxp-page">
+  <section class="fxp-intro"><div class="fxp-wrap">
+    <nav class="fxp-breadcrumb" aria-label="Breadcrumb"><a href="{{ url_for('index') }}">Home</a><span aria-hidden="true">/</span><span aria-current="page">Our services</span></nav>
+    <div class="sv-hero"><div><span class="fxp-eyebrow">EVERY STAGE. ONE CONNECTED JOURNEY.</span><h1>From the first order.<br><span>To the final mile.</span></h1><p>Sourcing, shipping, warehousing and customs clearance. Choose one service or let us help coordinate the journey around your goods.</p><div class="fxp-actions"><a href="{{ url_for('support', enquiry='quote') }}" class="fxp-btn fxp-btn--red">Request a logistics quote {{ icon('arrow') }}</a><a href="#service-directory" class="fxp-link">Find your service {{ icon('arrow') }}</a></div></div><div class="sv-photo"><img src="{{ url_for('static', filename='images/warehouse.jpg') }}" alt="Warehouse shelves holding packed goods" width="900" height="600" fetchpriority="high"><span>SOURCE · SHIP · STORE · CLEAR · DELIVER</span></div></div>
+  </div></section>
+  <section class="fxp-wrap fxp-section" id="service-directory" data-sv-directory aria-labelledby="sv-heading">
+    <div class="fxp-toolbar"><div><span class="fxp-eyebrow">THE SUPPORT YOUR BUSINESS NEEDS</span><h2 id="sv-heading">Find the right service.</h2></div><label class="fxp-search" hidden data-sv-search-wrap>{{ icon('search') }}<span class="fxp-sr">Search services</span><input type="search" data-sv-search placeholder="Search services or cargo needs" maxlength="100"></label></div>
+    <div class="sv-filters" role="group" aria-label="Filter services" hidden data-sv-filters>{% for value,label in [('all','All services'),('source','Sourcing'),('freight','Freight'),('storage','Storage'),('clearance','Clearance'),('delivery','Delivery')] %}<button type="button" data-sv-filter="{{ value }}" aria-pressed="{{ 'true' if value == 'all' else 'false' }}">{{ label }}</button>{% endfor %}</div>
+    <p class="sv-count" data-sv-count role="status" aria-live="polite" hidden></p>
+    <div class="sv-grid">
+      {% for service in logistics_services %}
+      <article class="sv-card" id="{{ service.id }}" data-sv-card data-group="{{ service_groups[service.id] }}" data-search="{{ service.title }} {{ service.description }} {{ service.brief }} {{ logistics_search_terms.get(service.id, '') }}">
+        {% if service.id == 'sea-freight' %}<span id="international" class="sv-alias" aria-hidden="true"></span>{% endif %}
+        <div class="sv-card-top"><span class="fxp-icon-tile">{{ fx_icon(service.icon) }}</span><span class="sv-card-number">0{{ loop.index }} / FABS EXPRESS</span></div>
+        <span class="fxp-eyebrow">{{ service.short|upper }}</span><h3>{{ service.title }}</h3><p>{{ service.description }}</p>
+        <ul class="fxp-list">{% for point in service.points %}<li>{{ icon('check') }}<span>{{ point }}</span></li>{% endfor %}</ul>
+        <details class="fxp-disclosure"><summary>What to include in your enquiry</summary><p>{{ service.brief }}.</p></details>
+        <div class="fxp-actions"><a class="fxp-btn fxp-btn--dark" href="{{ url_for('support', enquiry='quote', service=service.id) }}">Enquire about this service {{ icon('arrow') }}</a>{% if service.id == 'domestic' %}<a class="fxp-link" href="{{ url_for('ship') }}">Book a delivery {{ icon('arrow') }}</a>{% endif %}</div>
+      </article>
+      {% endfor %}
+    </div>
+    <div class="fxp-empty" data-sv-empty hidden>{{ icon('search') }}<h3>No matching services.</h3><p>Try a broader search or tell the team about your requirements.</p><div class="fxp-actions" style="justify-content:center"><button type="button" class="fxp-btn fxp-btn--dark" data-sv-reset>Show all services</button><a class="fxp-btn fxp-btn--line" href="{{ url_for('support', enquiry='quote') }}">Contact the team</a></div></div>
+  </section>
+  <section class="sv-plan"><div class="fxp-wrap sv-plan-row"><div><span class="fxp-eyebrow">LET’S PUT THE DETAILS TOGETHER</span><h2>One service or the whole journey.</h2><p>Tell us the locations, goods and timing. We’ll review the requirements and confirm availability, scope and pricing before you proceed.</p></div><a class="fxp-btn fxp-btn--red" href="{{ url_for('support', enquiry='quote') }}">Build my logistics plan {{ icon('arrow') }}</a></div></section>
+</div>
+{% endblock %}
+{% block scripts %}
+{{ super() }}
+<script nonce="{{ nonce }}">
+(() => {
+  'use strict';
+  const root = document.querySelector('[data-sv-directory]');
+  if (!root) return;
+  const search = root.querySelector('[data-sv-search]');
+  const cards = [...root.querySelectorAll('[data-sv-card]')];
+  const buttons = [...root.querySelectorAll('[data-sv-filter]')];
+  const count = root.querySelector('[data-sv-count]');
+  const empty = root.querySelector('[data-sv-empty]');
+  let group = 'all';
+  const apply = () => {
+    const words = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let visible = 0;
+    cards.forEach(card => {
+      const matches = (group === 'all' || card.dataset.group === group) && words.every(word => card.dataset.search.toLowerCase().includes(word));
+      card.hidden = !matches;
+      if (matches) visible++;
+    });
+    buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.svFilter === group)));
+    count.hidden = false;
+    count.textContent = `${visible} of ${cards.length} services shown`;
+    empty.hidden = visible > 0;
+  };
+  const reset = () => { group = 'all'; search.value = ''; apply(); };
+  root.querySelector('[data-sv-search-wrap]').hidden = false;
+  root.querySelector('[data-sv-filters]').hidden = false;
+  search.addEventListener('input', apply);
+  buttons.forEach(button => button.addEventListener('click', () => { group = button.dataset.svFilter; apply(); }));
+  root.querySelector('[data-sv-reset]').addEventListener('click', () => { reset(); search.focus(); });
+  window.addEventListener('hashchange', () => { if (cards.some(card => '#' + card.id === window.location.hash) || window.location.hash === '#international') reset(); });
+})();
+</script>
+{% endblock %}

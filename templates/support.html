@@ -1,1 +1,198 @@
-{% extends 'base.html' %}{% from 'macros.html' import input,csrf,icon with context %}{% block title %}Contact support · FabsExpress{% endblock %}{% block content %}<section class="page-hero"><div class="wrap"><div class="eyebrow">LET’S WORK OUT THE DETAILS</div><h1>How can we help?</h1><p>Ask about a shipment, quote, payment or destination. Our operations team can review your request.</p></div></section><div class="wrap page-section layout-two"><section class="panel"><h2>Send our team a message</h2><form method="post">{{ csrf() }}<div class="form-grid">{{ input('name','Your name',value=current_user.name if current_user.is_authenticated else '',attrs='maxlength="100"') }}{{ input('email','Email address','email',value=current_user.email if current_user.is_authenticated else '',attrs='maxlength="254"') }}</div>{{ input('subject','Subject / shipment reference',attrs='maxlength="160"') }}<label class="field">How can we help?<textarea name="message" required minlength="10" maxlength="5000">{{ request.form.get('message','') }}</textarea></label><button class="btn btn-primary" type="submit">Send message {{ icon('arrow') }}</button></form></section><aside><div class="panel"><h2>Already shipping with us?</h2><p>Include your FabsExpress tracking number so we can find the right shipment. Never send card details, passwords or your M-Pesa PIN.</p><a href="{{ url_for('dashboard') }}" class="text-link mt-5">Find my shipments {{ icon('arrow') }}</a></div>{% if company.SUPPORT_EMAIL or company.SUPPORT_PHONE or company.BUSINESS_ADDRESS %}<div class="panel"><h3>Contact details</h3>{% if company.SUPPORT_EMAIL %}<p>{{ company.SUPPORT_EMAIL }}</p>{% endif %}{% if company.SUPPORT_PHONE %}<p>{{ company.SUPPORT_PHONE }}</p>{% endif %}{% if company.BUSINESS_ADDRESS %}<p>{{ company.BUSINESS_ADDRESS }}</p>{% endif %}</div>{% endif %}<div class="panel"><h3>Useful before you ship</h3><a href="{{ url_for('guide') }}" class="text-link">Read the shipping guide {{ icon('arrow') }}</a></div></aside></div>{% endblock %}
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, csrf with context %}
+{% block title %}Contact & logistics enquiries · FabsExpress{% endblock %}
+{% block head %}
+{{ super() }}
+<style nonce="{{ nonce }}">
+/* BEGIN EMBEDDED SHARED STYLES */
+/* This shared source is embedded in each delivered template. No CSS file is required. */
+.fxp-page { --p-ink:#172129; --p-muted:#64717a; --p-line:#dce2e1; --p-paper:#f5f6f3; --p-red:#c92532; color:var(--p-ink); background:#fff; }
+.fxp-wrap { width:100%; max-width:1360px; padding-inline:44px; margin-inline:auto; }
+.fxp-intro { padding:29px 0 48px; background:var(--p-paper); border-bottom:1px solid var(--p-line); }
+.fxp-breadcrumb { display:flex; flex-wrap:wrap; align-items:center; gap:12px; color:var(--p-muted); font-size:10px; margin-bottom:34px; }
+.fxp-breadcrumb a:hover { color:var(--p-red); text-decoration:underline; }
+.fxp-eyebrow { display:block; color:var(--p-red); font-size:9px; font-weight:700; line-height:1.6; letter-spacing:1.8px; margin-bottom:16px; }
+.fxp-intro h1 { font-size:clamp(34px,4.2vw,57px); font-weight:600; line-height:1.08; letter-spacing:-.055em; margin:0 0 18px; overflow-wrap:anywhere; }
+.fxp-intro h1 span { color:#6d7b83; }
+.fxp-intro p { color:var(--p-muted); font-size:13px; line-height:1.85; max-width:650px; }
+.fxp-intro-row { display:flex; justify-content:space-between; align-items:flex-end; gap:28px; }
+.fxp-section { padding-block:49px 70px; }
+.fxp-columns { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:28px; align-items:start; }
+.fxp-stack { display:flex; flex-direction:column; gap:24px; min-width:0; }
+.fxp-card { border:1px solid var(--p-line); border-radius:7px; padding:30px; background:#fff; min-width:0; }
+.fxp-card > h2, .fxp-card-head h2 { font-size:23px; line-height:1.25; font-weight:600; letter-spacing:-.035em; margin-bottom:20px; }
+.fxp-card h3 { font-size:16px; line-height:1.5; letter-spacing:-.02em; }
+.fxp-card-head { display:flex; align-items:center; justify-content:space-between; gap:18px; margin-bottom:21px; }
+.fxp-card-head h2 { margin:0; }
+.fxp-card-head p { font-size:11px; color:var(--p-muted); margin-top:7px; }
+.fxp-subtle { color:var(--p-muted); font-size:12px; line-height:1.8; }
+.fxp-note { color:var(--p-muted); font-size:10px; line-height:1.8; margin-top:15px; }
+.fxp-note a { color:var(--p-ink); text-decoration:underline; text-underline-offset:3px; }
+.fxp-actions { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+.fxp-btn { display:inline-flex; justify-content:center; align-items:center; gap:12px; min-height:47px; padding:13px 19px; border:1px solid transparent; border-radius:4px; font-size:12px; font-weight:600; line-height:1.5; text-decoration:none; transition:background .15s,border-color .15s; }
+.fxp-btn .icon,.fxp-btn .fx-icon { width:17px; height:17px; }
+.fxp-btn--red { background:var(--p-red); color:#fff; }
+.fxp-btn--red:hover { background:#a31d29; }
+.fxp-btn--dark { background:var(--p-ink); color:#fff; }
+.fxp-btn--dark:hover { background:#35464f; }
+.fxp-btn--line { background:#fff; color:var(--p-ink); border-color:#cfd8d9; }
+.fxp-btn--line:hover { border-color:var(--p-red); color:var(--p-red); }
+.fxp-btn--small { min-height:37px; padding:8px 12px; font-size:10px; }
+.fxp-btn--full { width:100%; }
+.fxp-btn:disabled { opacity:.55; cursor:not-allowed; }
+.fxp-link { display:inline-flex; align-items:center; gap:10px; font-size:12px; font-weight:600; color:var(--p-red); }
+.fxp-link .icon,.fxp-link .fx-icon { width:16px; height:16px; }
+.fxp-link:hover { text-decoration:underline; text-underline-offset:4px; }
+.fxp-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:19px; }
+.fxp-field { display:flex; flex-direction:column; gap:8px; font-size:11px; font-weight:600; color:#3e4f59; min-width:0; }
+.fxp-field input,.fxp-field select,.fxp-field textarea { width:100%; min-width:0; min-height:48px; border:1px solid #cbd4d8; border-radius:4px; background:#fff; color:var(--p-ink); padding:12px 13px; font-size:14px; font-weight:400; line-height:1.55; }
+.fxp-field textarea { resize:vertical; }
+.fxp-field input::placeholder,.fxp-field textarea::placeholder { color:#75828b; }
+.fxp-field input:focus,.fxp-field select:focus,.fxp-field textarea:focus { outline:2px solid #ca263333; outline-offset:1px; border-color:var(--p-red); }
+.fxp-field small { font-size:10px; line-height:1.6; font-weight:400; color:var(--p-muted); }
+.fxp-full { grid-column:1/-1; }
+.fxp-form-foot { margin-top:26px; padding-top:23px; border-top:1px solid var(--p-line); display:flex; flex-wrap:wrap; align-items:center; gap:20px; }
+.fxp-form-foot p { font-size:10px; color:var(--p-muted); line-height:1.7; max-width:290px; }
+.fxp-form-foot a:not(.fxp-btn) { text-decoration:underline; }
+.fxp-icon-tile { display:grid; place-items:center; width:45px; height:45px; border:1px solid var(--p-line); border-radius:5px; color:var(--p-red); background:var(--p-paper); flex-shrink:0; }
+.fxp-icon-tile .icon,.fxp-icon-tile .fx-icon { width:23px; height:23px; }
+.fxp-list { padding:0; margin:20px 0; list-style:none; }
+.fxp-list li { display:flex; gap:10px; align-items:flex-start; font-size:12px; color:var(--p-muted); line-height:1.8; padding:7px 0; }
+.fxp-list .icon,.fxp-list .fx-icon { width:16px; height:20px; color:var(--p-red); flex-shrink:0; }
+.fxp-notice { background:#f1f5f6; border:1px solid #dbe4e7; border-left:3px solid #748e9c; border-radius:3px; color:#435c69; padding:16px 18px; font-size:12px; line-height:1.8; }
+.fxp-notice p { margin-top:6px; }
+.fxp-notice--success { background:#eef7f1; border-color:#d6e9dc; border-left-color:#318457; color:#246444; }
+.fxp-notice--warm { background:#fff8e9; border-color:#efe4ca; border-left-color:#b78124; color:#805c20; }
+.fxp-notice--error { background:#fff2f2; border-color:#f0d9dc; border-left-color:#c92532; color:#99313b; }
+.fxp-badge { display:inline-flex; align-items:center; gap:7px; border-radius:4px; padding:7px 10px; font-size:10px; font-weight:600; line-height:1.4; background:#edf1f3; color:#4b6271; white-space:nowrap; }
+.fxp-badge:before { content:''; width:5px; height:5px; border-radius:50%; background:currentColor; }
+.fxp-badge[data-state="awaiting_payment"],.fxp-badge[data-state="quote_requested"],.fxp-badge[data-state="pending"],.fxp-badge[data-state="unknown"],.fxp-badge[data-state="review"] { background:#fff4db; color:#805d1d; }
+.fxp-badge[data-state="in_transit"],.fxp-badge[data-state="out_for_delivery"],.fxp-badge[data-state="customs"] { background:#eaf2fb; color:#315f8d; }
+.fxp-badge[data-state="paid"],.fxp-badge[data-state="delivered"],.fxp-badge[data-state="booked"] { background:#eaf6ef; color:#286b46; }
+.fxp-badge[data-state="failed"],.fxp-badge[data-state="exception"],.fxp-badge[data-state="cancelled"] { background:#fff0f0; color:#ae3541; }
+.fxp-toolbar { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:18px; margin-bottom:22px; }
+.fxp-toolbar h2 { font-size:27px; font-weight:600; letter-spacing:-.035em; }
+.fxp-toolbar p { font-size:11px; color:var(--p-muted); margin-top:7px; }
+.fxp-search { display:flex; align-items:center; gap:11px; border:1px solid #cbd4d8; border-radius:4px; background:#fff; padding:0 13px; min-width:220px; }
+.fxp-search > .icon,.fxp-search > .fx-icon { width:17px; color:var(--p-muted); }
+.fxp-search input { border:0; background:none; min-height:45px; min-width:0; width:100%; padding:10px 0; font-size:13px; color:var(--p-ink); }
+.fxp-search:focus-within { outline:2px solid #ca263333; border-color:var(--p-red); }
+.fxp-search input:focus { outline:0; }
+.fxp-table-wrap { overflow-x:auto; border:1px solid var(--p-line); border-radius:5px; background:#fff; }
+.fxp-table { border-collapse:collapse; width:100%; text-align:left; font-size:12px; }
+.fxp-table th { background:var(--p-paper); color:#677780; font-weight:600; font-size:9px; line-height:1.6; letter-spacing:.7px; padding:16px 18px; white-space:nowrap; }
+.fxp-table td { padding:19px 18px; border-bottom:1px solid #e3e8e6; vertical-align:middle; line-height:1.65; }
+.fxp-table tbody tr:last-child td { border-bottom:0; }
+.fxp-table tbody tr:hover { background:#fafbf9; }
+.fxp-table small { display:block; color:var(--p-muted); font-size:10px; margin-top:5px; line-height:1.6; }
+.fxp-table strong { font-size:12px; font-weight:600; }
+.fxp-empty { padding:45px 25px; text-align:center; border:1px dashed #cbd5d7; border-radius:6px; background:#fafbf9; }
+.fxp-empty > .icon,.fxp-empty > .fx-icon { width:35px; height:35px; margin-bottom:18px; color:#73858f; }
+.fxp-empty h2,.fxp-empty h3 { font-size:23px; margin-bottom:12px; font-weight:600; }
+.fxp-empty p { font-size:12px; color:var(--p-muted); max-width:430px; margin:0 auto 22px; line-height:1.85; }
+.fxp-disclosure { border-bottom:1px solid var(--p-line); padding:0; }
+.fxp-disclosure summary { padding:18px 0; font-size:12px; line-height:1.6; }
+.fxp-disclosure p { font-size:12px; color:var(--p-muted); line-height:1.85; margin:0 0 18px; }
+.fxp-dark { background:#18252d; color:#fff; border-color:#18252d; }
+.fxp-dark .fxp-eyebrow { color:#ff9199; }
+.fxp-dark p { color:#c3d0d8; font-size:12px; line-height:1.85; }
+.fxp-rule { margin:23px 0; border:0; border-top:1px solid var(--p-line); }
+.fxp-sr { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); border:0; white-space:nowrap; }
+.fxp-page [hidden] { display:none!important; }
+.fxp-page button:focus-visible,.fxp-page a:focus-visible,.fxp-page summary:focus-visible { outline:3px solid #c92532; outline-offset:4px; }
+.fxp-page .fxp-dark a:focus-visible { outline-color:#ff9399; }
+@media (max-width:1080px) { .fxp-wrap { padding-inline:30px; } .fxp-columns { grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:22px; } .fxp-card { padding:25px; } }
+@media (max-width:850px) { .fxp-columns { grid-template-columns:1fr; } .fxp-intro-row { align-items:flex-start; flex-direction:column; } .fxp-section { padding-block:35px 50px; } }
+@media (max-width:600px) { .fxp-wrap { padding-inline:20px; } .fxp-intro { padding:23px 0 34px; } .fxp-breadcrumb { margin-bottom:27px; } .fxp-intro h1 { font-size:37px; } .fxp-intro p { font-size:12px; } .fxp-card { padding:23px 20px; } .fxp-card > h2,.fxp-card-head h2 { font-size:22px; } .fxp-form-grid { grid-template-columns:1fr; gap:17px; } .fxp-field input,.fxp-field select,.fxp-field textarea { font-size:16px; } .fxp-card-head { align-items:flex-start; } .fxp-toolbar { align-items:stretch; flex-direction:column; } .fxp-toolbar h2 { font-size:26px; } .fxp-search { min-width:0; width:100%; } .fxp-search input { font-size:16px; } .fxp-form-foot { align-items:stretch; flex-direction:column; gap:16px; } .fxp-form-foot .fxp-btn { width:100%; } .fxp-table td,.fxp-table th { padding:15px; } .fxp-actions { gap:9px; } .fxp-btn { font-size:11px; padding:12px 15px; } }
+@media (prefers-reduced-motion:reduce) { .fxp-page *, .fxp-page *:before,.fxp-page *:after { transition:none!important; animation:none!important; scroll-behavior:auto!important; } }
+@media print { .fxp-intro { padding:15px 0; } .fxp-section { padding:15px 0; } .fxp-wrap { padding:0; max-width:none; } .fxp-btn,.fxp-search { display:none!important; } .fxp-card { break-inside:avoid; } .fxp-table-wrap { overflow:visible; } }
+
+/* END EMBEDDED SHARED STYLES */
+.sp-intro-label { display:inline-flex; align-items:center; gap:10px; font-size:11px; color:#596d78; border:1px solid #d4dddf; border-radius:4px; padding:12px 15px; }
+.sp-intro-label .icon { width:17px; color:var(--p-red); }
+.sp-form { margin-top:25px; }
+.sp-form > .fxp-field { margin-top:20px; }
+.sp-form textarea { min-height:220px; }
+.sp-message-footer { display:flex; align-items:flex-start; justify-content:space-between; gap:20px; font-size:10px; color:var(--p-muted); line-height:1.7; margin-top:9px; }
+.sp-message-footer > span { white-space:nowrap; }
+.sp-steps { list-style:none; padding:0; margin:25px 0 0; }
+.sp-steps li { display:flex; gap:18px; border-top:1px solid #ffffff26; padding:19px 0; }
+.sp-steps li:last-child { padding-bottom:0; }
+.sp-steps > li > span { color:#ff939a; font-size:10px; padding-top:4px; }
+.sp-steps h3 { font-size:15px; font-weight:500; margin-bottom:7px; }
+.sp-steps p { font-size:11px; line-height:1.85; }
+.sp-contact-item { display:flex; align-items:flex-start; gap:12px; padding:12px 0; font-size:12px; color:var(--p-muted); line-height:1.75; }
+.sp-contact-item .icon { width:18px; height:21px; color:var(--p-red); }
+.sp-contact-item span { overflow-wrap:anywhere; min-width:0; }
+.sp-contact-item:hover { color:var(--p-red); }
+.sp-quick-link { display:flex; align-items:center; gap:13px; padding:18px 0; border-bottom:1px solid var(--p-line); }
+.sp-quick-link:last-child { padding-bottom:0; border:0; }
+.sp-quick-link > .icon { color:var(--p-red); width:21px; }
+.sp-quick-link > .icon:last-child { margin-left:auto; width:17px; }
+.sp-quick-link strong { display:block; font-size:12px; margin-bottom:5px; }
+.sp-quick-link small { display:block; font-size:10px; color:var(--p-muted); line-height:1.7; }
+.sp-afterword { border-top:1px solid var(--p-line); padding-top:30px; margin-top:35px; display:grid; grid-template-columns:1fr 1fr; gap:35px; }
+.sp-afterword h2 { font-size:25px; font-weight:600; line-height:1.2; }
+@media (max-width:600px) { .sp-afterword { grid-template-columns:1fr; gap:20px; } .sp-intro-label { font-size:10px; } .sp-message-footer { font-size:9px; gap:12px; } }
+</style>
+{% endblock %}
+{% block content %}
+{% set selected_service = logistics_services|selectattr('id', 'equalto', request.args.get('service', ''))|first %}
+{% set tracking_ref = request.args.get('tracking', '')|truncate(28, true, '', 0) %}
+{% set is_quote = request.args.get('enquiry') == 'quote' or selected_service or request.form.get('subject', '').startswith('Quote request') %}
+{% set proposed_subject = ('Quote request: ' ~ (selected_service.title if selected_service else 'Logistics services')) if is_quote else ('Shipment enquiry: ' ~ tracking_ref if tracking_ref else '') %}
+{% set default_subject = request.args.get('subject', proposed_subject)|truncate(160, true, '', 0) %}
+{% set default_message %}{% if tracking_ref %}Shipment reference: {{ tracking_ref }}
+{% endif %}{% if request.args.get('origin') %}Origin: {{ request.args.get('origin')|truncate(80, true, '', 0) }}
+{% endif %}{% if request.args.get('destination') %}Destination: {{ request.args.get('destination')|truncate(80, true, '', 0) }}
+{% endif %}{% if request.args.get('volume') %}Cargo volume: {{ request.args.get('volume')|truncate(80, true, '', 0) }} CBM
+{% endif %}{% if request.args.get('dimensions') %}Packed dimensions: {{ request.args.get('dimensions')|truncate(160, true, '', 0) }}
+{% endif %}{% if request.args.get('message') %}{{ request.args.get('message')|truncate(5000, true, '', 0) }}{% endif %}{% endset %}
+<div class="fxp-page">
+  <section class="fxp-intro"><div class="fxp-wrap"><nav class="fxp-breadcrumb" aria-label="Breadcrumb"><a href="{{ url_for('index') }}">Home</a><span aria-hidden="true">/</span><span aria-current="page">{{ 'Request a quote' if is_quote else 'Contact support' }}</span></nav><div class="fxp-intro-row"><div><span class="fxp-eyebrow">YOUR NEXT STEP STARTS HERE</span><h1>{{ 'Let’s plan your next move.' if is_quote else 'A team to talk to.' }}<br><span>{{ 'Together.' if is_quote else 'Every step of the way.' }}</span></h1><p>Ask about sourcing, freight, warehousing, customs clearance or a shipment already on the move. Share the details and our team will review your request.</p></div><a class="sp-intro-label" href="{{ url_for('track') }}">{{ icon('pin') }} Already shipping? Track your cargo {{ icon('arrow') }}</a></div></div></section>
+  <div class="fxp-wrap fxp-section">
+    <div class="fxp-columns">
+      <section class="fxp-card" aria-labelledby="sp-form-heading">
+        <div class="fxp-card-head"><div><span class="fxp-eyebrow">{{ 'LOGISTICS QUOTE ENQUIRY' if is_quote else 'CONTACT OPERATIONS' }}</span><h2 id="sp-form-heading">{{ selected_service.title if selected_service else 'Tell us how we can help.' }}</h2></div><span class="fxp-icon-tile">{{ icon('mail') }}</span></div>
+        <p class="fxp-subtle">After your message is received, a reference number will appear above. Keep it for any follow-up.</p>
+        <form class="sp-form" data-sp-form method="post" action="{{ url_for('support', enquiry='quote', service=selected_service.id if selected_service else '') if is_quote else url_for('support') }}">
+          {{ csrf() }}
+          <div class="fxp-form-grid"><label class="fxp-field" for="sp-name"><span>Your name *</span><input id="sp-name" name="name" required minlength="2" maxlength="100" autocomplete="name" value="{{ request.form.get('name', current_user.name if current_user.is_authenticated else '') }}"></label><label class="fxp-field" for="sp-email"><span>Email address *</span><input id="sp-email" name="email" type="email" required maxlength="254" autocomplete="email" value="{{ request.form.get('email', current_user.email if current_user.is_authenticated else '') }}"></label></div>
+          <label class="fxp-field" for="sp-subject"><span>Subject / shipment reference *</span><input id="sp-subject" name="subject" list="sp-subjects" required minlength="3" maxlength="160" value="{{ request.form.get('subject', default_subject) }}" placeholder="Choose a service or describe your enquiry"><datalist id="sp-subjects">{% for service in logistics_services %}<option value="Quote request: {{ service.title }}"></option>{% endfor %}<option value="Shipment enquiry"></option><option value="Payment enquiry"></option><option value="Account support"></option></datalist></label>
+          <label class="fxp-field" for="sp-message"><span>{{ 'Cargo details & requirements' if is_quote else 'How can we help?' }} *</span><textarea id="sp-message" name="message" rows="9" required minlength="10" maxlength="5000" aria-describedby="sp-message-help sp-count" placeholder="{{ selected_service.brief if selected_service else 'Include the relevant locations, goods, quantity, timing or shipment reference.' }}">{{ request.form.get('message', default_message|trim|truncate(5000, true, '', 0)) }}</textarea></label>
+          <div class="sp-message-footer"><p id="sp-message-help">{{ selected_service.brief ~ '.' if selected_service else 'Include enough detail for the team to identify the shipment or service you need.' }}</p><span id="sp-count" data-sp-count></span></div>
+          <div class="fxp-form-foot"><button class="fxp-btn fxp-btn--red" type="submit" data-sp-submit>{{ 'Send quote request' if is_quote else 'Send message' }} {{ icon('arrow') }}</button><p>Your details are used to respond to this enquiry. <a href="{{ url_for('privacy') }}">Read our privacy policy</a>.</p></div>
+          <p class="fxp-note">Never include passwords, card details or your M-Pesa PIN in a message.</p>
+        </form>
+      </section>
+      <aside class="fxp-stack">
+        <section class="fxp-card fxp-dark"><span class="fxp-eyebrow">WHAT HAPPENS NEXT</span><h2>A clear next step.</h2><ol class="sp-steps"><li><span>01</span><div><h3>Your enquiry is recorded</h3><p>The operations team receives the details with a reference number.</p></div></li><li><span>02</span><div><h3>We review your requirements</h3><p>Our team can follow up using the email address you provide.</p></div></li><li><span>03</span><div><h3>Confirm the arrangements</h3><p>For a quote, review the available services, scope and charges before proceeding.</p></div></li></ol></section>
+        {% if company.SUPPORT_EMAIL or company.SUPPORT_PHONE or company.BUSINESS_ADDRESS %}<section class="fxp-card"><h2>Contact details</h2>{% if company.SUPPORT_EMAIL %}<a class="sp-contact-item" href="mailto:{{ company.SUPPORT_EMAIL }}">{{ icon('mail') }}<span>{{ company.SUPPORT_EMAIL }}</span></a>{% endif %}{% if company.SUPPORT_PHONE %}<a class="sp-contact-item" href="tel:{{ company.SUPPORT_PHONE|replace(' ', '') }}">{{ icon('user') }}<span>{{ company.SUPPORT_PHONE }}</span></a>{% endif %}{% if company.BUSINESS_ADDRESS %}<p class="sp-contact-item">{{ icon('pin') }}<span>{{ company.BUSINESS_ADDRESS }}</span></p>{% endif %}</section>{% endif %}
+        <section class="fxp-card"><h2>Useful shortcuts</h2><a class="sp-quick-link" href="{{ url_for('dashboard') }}">{{ icon('box') }}<span><strong>Find my shipments</strong><small>View references, documents and payment details.</small></span>{{ icon('arrow') }}</a><a class="sp-quick-link" href="{{ url_for('guide') }}">{{ icon('document') }}<span><strong>Prepare your cargo</strong><small>Read the packing and shipping guidance.</small></span>{{ icon('arrow') }}</a><a class="sp-quick-link" href="{{ url_for('rates') }}">{{ icon('globe') }}<span><strong>Check published rates</strong><small>Review route, weight and service pricing.</small></span>{{ icon('arrow') }}</a></section>
+      </aside>
+    </div>
+    <section class="sp-afterword" aria-labelledby="sp-faq-heading"><div><span class="fxp-eyebrow">BEFORE YOU SEND</span><h2 id="sp-faq-heading">A little detail helps<br>us help you.</h2></div><div><details class="fxp-disclosure"><summary>What do you need for a freight quote?</summary><p>Include the origin and destination, goods description, package count, packed weight and dimensions, and preferred shipping date.</p></details><details class="fxp-disclosure"><summary>Can I change an existing shipment?</summary><p>Include your tracking number and explain the change before collection. The team will confirm whether an updated quote or arrangement is needed.</p></details><details class="fxp-disclosure"><summary>Where can I check a payment?</summary><p>Open the shipment in your account. A pending payment includes a status-check button; verified payment details are shown once confirmed.</p></details></div></section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+{{ super() }}
+<script nonce="{{ nonce }}">
+(() => {
+  'use strict';
+  const form = document.querySelector('[data-sp-form]');
+  if (!form) return;
+  const message = form.elements.message;
+  const count = form.querySelector('[data-sp-count]');
+  const updateCount = () => { count.textContent = `${message.value.length.toLocaleString()} / 5,000`; };
+  message.addEventListener('input', updateCount);
+  for (const name of ['name', 'subject', 'message']) {
+    const input = form.elements[name];
+    const validate = () => input.setCustomValidity(input.value.trim().length < input.minLength ? `Enter at least ${input.minLength} characters, excluding spaces at the start and end.` : '');
+    input.addEventListener('input', validate);
+    input.addEventListener('change', validate);
+  }
+  updateCount();
+})();
+</script>
+{% endblock %}

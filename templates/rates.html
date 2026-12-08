@@ -1,1 +1,259 @@
-{% extends 'base.html' %}{% from 'macros.html' import input,country_select,csrf,icon,empty with context %}{% block title %}Rates & transit times · FabsExpress{% endblock %}{% block content %}<section class="page-hero"><div class="wrap"><div class="eyebrow">PLAN YOUR NEXT DELIVERY</div><h1>Rates & transit times.</h1><p>Tell us where your package is going. Check published rates or request a quote for your route.</p></div></section><div class="wrap page-section"><div class="layout-two"><section class="panel"><h2>Calculate your shipping rate</h2><form method="post">{{ csrf() }}<div class="form-grid">{{ country_select('origin','From country','KE') }}{{ country_select('destination','To country',request.args.get('destination','')) }}{{ input('origin_city','From city / town',attrs='maxlength="80"') }}{{ input('destination_city','To city / town',attrs='maxlength="80"') }}<label class="field">Service<select name="service" required>{% for key,label in services.items() %}<option value="{{ key }}" {% if request.form.get('service')==key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>{{ input('ship_date','Shipping date','date',value=today,attrs='min="'+today+'"') }}</div><h3 class="mt-6">Package details</h3><p class="mb-4">Enter each package’s actual weight and outer dimensions.</p><div id="packages"><div class="package-row">{% for name,label in [('weight','Weight (kg)'),('length','Length (cm)'),('width','Width (cm)'),('height','Height (cm)')] %}{{ input(name,label,'number',attrs='min="0.01" step="0.01"') }}{% endfor %}<button type="button" class="package-remove" data-remove hidden aria-label="Remove package">×</button></div></div><button class="text-link" type="button" id="add-package">+ Add another package</button><div class="form-foot"><button class="btn btn-primary" type="submit">Check rates {{ icon('arrow') }}</button></div></form></section><aside>{% if quote %}<div class="rate-result"><span class="eyebrow">PUBLISHED SHIPPING RATE</span><h3>{{ quote.tariff }}</h3><div class="rate-total">{{ money(quote.total_minor,quote.currency) }}</div><p class="subtle">{{ quote.transit }} · estimated transit</p>{% for label,key in [('Transport','transport_minor'),('Fuel surcharge','fuel_minor'),('Handling','handling_minor'),('Shipping tax','tax_minor')] %}<div class="charge-row"><span>{{ label }}</span><strong>{{ money(quote[key],quote.currency) }}</strong></div>{% endfor %}<p class="fineprint">Billable weight: {{ quote.billable_kg }} kg. {{ quote.duties }}</p><a class="btn btn-primary mt-6" href="{{ url_for('ship') }}">Create your shipment {{ icon('arrow') }}</a></div>{% elif searched %}<div class="notice info"><strong>This route needs a tailored quote.</strong><p>Submit your shipment details and our team will confirm availability, charges and estimated transit before you pay.</p><a class="btn btn-primary mt-4" href="{{ url_for('ship') }}">Request a quote {{ icon('arrow') }}</a></div>{% endif %}<div class="panel"><h3>How your price is calculated</h3><p>We compare the actual and dimensional weight of each package, then apply the published route and service rate.</p><div class="notice info">Dimensional weight = length × width × height ÷ the divisor shown on the applicable rate sheet.</div><p>Transport, fuel, handling and shipping tax are shown separately. Customs duties, destination taxes and exceptional charges are confirmed separately.</p><a class="text-link mt-6" href="{{ url_for('guide') }}">Prepare your shipment {{ icon('arrow') }}</a></div></aside></div><div class="dashboard-heading mt-12"><div><div class="eyebrow">APPROVED ROUTES & CHARGES</div><h2>FabsExpress charge sheet</h2></div><a class="btn btn-line" href="{{ url_for('rate_sheet') }}">{{ icon('download') }} Download CSV</a></div>{% if tariffs %}<div class="table-scroll"><table><thead><tr><th>Route / zone</th><th>Service</th><th>Base charge</th><th>Extra weight</th><th>Max kg</th><th>Fuel / tax</th><th>Handling</th><th>Transit</th><th>Valid to</th></tr></thead><tbody>{% for r in tariffs %}<tr><td>{{ r.origin }} → {{ r.destination }}<small>{{ r.origin_city or 'Country-wide' }} → {{ r.destination_city or 'Country-wide' }}</small><small>{{ r.zone }} · divisor {{ r.divisor }}</small></td><td>{{ services[r.service] }}</td><td>{{ money(r.base_minor,r.currency) }}<small>Includes {{ r.included_kg }} kg</small></td><td>{{ money(r.step_minor,r.currency) }}<small>Per {{ r.step_kg }} kg</small></td><td>{{ r.max_kg }}</td><td>{{ r.fuel_bps/100 }}% / {{ r.tax_bps/100 }}%</td><td>{{ money(r.handling_minor,r.currency) }}</td><td>{{ r.min_days }}–{{ r.max_days }} days</td><td>{{ r.valid_to|datefmt }}</td></tr>{% endfor %}</tbody></table></div><p class="fineprint">Rates apply to the displayed origin, destination, weight range and validity period. Transit estimates exclude collection day, weekends, public holidays and customs delays. City-specific tariffs take precedence over country-wide rates. A newer approved tariff takes precedence when the same lane and weight bands overlap.</p>{% else %}{{ empty('Request a route-specific quote.','Published rates will appear here once confirmed. Send your shipment details for a quote before payment.',url_for('ship'),'Request a shipping quote') }}{% endif %}</div>{% endblock %}
+{% extends 'base.html' %}
+{% from 'macros.html' import icon, csrf with context %}
+{% macro rt_package(number, weight='', length='', width='', height='') %}
+<fieldset class="rt-package" data-rt-package><legend>Package <span data-rt-number>{{ number }}</span></legend><div class="rt-package-grid">
+{% for name,label,value in [('weight','Weight (kg)',weight),('length','Length (cm)',length),('width','Width (cm)',width),('height','Height (cm)',height)] %}<label class="fxp-field" for="rt-{{ name }}-{{ number }}"><span>{{ label }}</span><input id="rt-{{ name }}-{{ number }}" name="{{ name }}" data-rt-field="{{ name }}" type="number" inputmode="decimal" min="{{ '0.001' if name == 'weight' else '0.01' }}" max="{{ '2000' if name == 'weight' else '1000' }}" step="{{ '0.001' if name == 'weight' else '0.01' }}" value="{{ value }}" required></label>{% endfor %}
+</div><div class="rt-package-tools"><button type="button" class="rt-remove" data-rt-remove hidden>Remove package</button></div></fieldset>
+{% endmacro %}
+{% block title %}Rates & transit times · FabsExpress{% endblock %}
+{% block head %}
+{{ super() }}
+<style nonce="{{ nonce }}">
+/* BEGIN EMBEDDED SHARED STYLES */
+/* This shared source is embedded in each delivered template. No CSS file is required. */
+.fxp-page { --p-ink:#172129; --p-muted:#64717a; --p-line:#dce2e1; --p-paper:#f5f6f3; --p-red:#c92532; color:var(--p-ink); background:#fff; }
+.fxp-wrap { width:100%; max-width:1360px; padding-inline:44px; margin-inline:auto; }
+.fxp-intro { padding:29px 0 48px; background:var(--p-paper); border-bottom:1px solid var(--p-line); }
+.fxp-breadcrumb { display:flex; flex-wrap:wrap; align-items:center; gap:12px; color:var(--p-muted); font-size:10px; margin-bottom:34px; }
+.fxp-breadcrumb a:hover { color:var(--p-red); text-decoration:underline; }
+.fxp-eyebrow { display:block; color:var(--p-red); font-size:9px; font-weight:700; line-height:1.6; letter-spacing:1.8px; margin-bottom:16px; }
+.fxp-intro h1 { font-size:clamp(34px,4.2vw,57px); font-weight:600; line-height:1.08; letter-spacing:-.055em; margin:0 0 18px; overflow-wrap:anywhere; }
+.fxp-intro h1 span { color:#6d7b83; }
+.fxp-intro p { color:var(--p-muted); font-size:13px; line-height:1.85; max-width:650px; }
+.fxp-intro-row { display:flex; justify-content:space-between; align-items:flex-end; gap:28px; }
+.fxp-section { padding-block:49px 70px; }
+.fxp-columns { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:28px; align-items:start; }
+.fxp-stack { display:flex; flex-direction:column; gap:24px; min-width:0; }
+.fxp-card { border:1px solid var(--p-line); border-radius:7px; padding:30px; background:#fff; min-width:0; }
+.fxp-card > h2, .fxp-card-head h2 { font-size:23px; line-height:1.25; font-weight:600; letter-spacing:-.035em; margin-bottom:20px; }
+.fxp-card h3 { font-size:16px; line-height:1.5; letter-spacing:-.02em; }
+.fxp-card-head { display:flex; align-items:center; justify-content:space-between; gap:18px; margin-bottom:21px; }
+.fxp-card-head h2 { margin:0; }
+.fxp-card-head p { font-size:11px; color:var(--p-muted); margin-top:7px; }
+.fxp-subtle { color:var(--p-muted); font-size:12px; line-height:1.8; }
+.fxp-note { color:var(--p-muted); font-size:10px; line-height:1.8; margin-top:15px; }
+.fxp-note a { color:var(--p-ink); text-decoration:underline; text-underline-offset:3px; }
+.fxp-actions { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+.fxp-btn { display:inline-flex; justify-content:center; align-items:center; gap:12px; min-height:47px; padding:13px 19px; border:1px solid transparent; border-radius:4px; font-size:12px; font-weight:600; line-height:1.5; text-decoration:none; transition:background .15s,border-color .15s; }
+.fxp-btn .icon,.fxp-btn .fx-icon { width:17px; height:17px; }
+.fxp-btn--red { background:var(--p-red); color:#fff; }
+.fxp-btn--red:hover { background:#a31d29; }
+.fxp-btn--dark { background:var(--p-ink); color:#fff; }
+.fxp-btn--dark:hover { background:#35464f; }
+.fxp-btn--line { background:#fff; color:var(--p-ink); border-color:#cfd8d9; }
+.fxp-btn--line:hover { border-color:var(--p-red); color:var(--p-red); }
+.fxp-btn--small { min-height:37px; padding:8px 12px; font-size:10px; }
+.fxp-btn--full { width:100%; }
+.fxp-btn:disabled { opacity:.55; cursor:not-allowed; }
+.fxp-link { display:inline-flex; align-items:center; gap:10px; font-size:12px; font-weight:600; color:var(--p-red); }
+.fxp-link .icon,.fxp-link .fx-icon { width:16px; height:16px; }
+.fxp-link:hover { text-decoration:underline; text-underline-offset:4px; }
+.fxp-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:19px; }
+.fxp-field { display:flex; flex-direction:column; gap:8px; font-size:11px; font-weight:600; color:#3e4f59; min-width:0; }
+.fxp-field input,.fxp-field select,.fxp-field textarea { width:100%; min-width:0; min-height:48px; border:1px solid #cbd4d8; border-radius:4px; background:#fff; color:var(--p-ink); padding:12px 13px; font-size:14px; font-weight:400; line-height:1.55; }
+.fxp-field textarea { resize:vertical; }
+.fxp-field input::placeholder,.fxp-field textarea::placeholder { color:#75828b; }
+.fxp-field input:focus,.fxp-field select:focus,.fxp-field textarea:focus { outline:2px solid #ca263333; outline-offset:1px; border-color:var(--p-red); }
+.fxp-field small { font-size:10px; line-height:1.6; font-weight:400; color:var(--p-muted); }
+.fxp-full { grid-column:1/-1; }
+.fxp-form-foot { margin-top:26px; padding-top:23px; border-top:1px solid var(--p-line); display:flex; flex-wrap:wrap; align-items:center; gap:20px; }
+.fxp-form-foot p { font-size:10px; color:var(--p-muted); line-height:1.7; max-width:290px; }
+.fxp-form-foot a:not(.fxp-btn) { text-decoration:underline; }
+.fxp-icon-tile { display:grid; place-items:center; width:45px; height:45px; border:1px solid var(--p-line); border-radius:5px; color:var(--p-red); background:var(--p-paper); flex-shrink:0; }
+.fxp-icon-tile .icon,.fxp-icon-tile .fx-icon { width:23px; height:23px; }
+.fxp-list { padding:0; margin:20px 0; list-style:none; }
+.fxp-list li { display:flex; gap:10px; align-items:flex-start; font-size:12px; color:var(--p-muted); line-height:1.8; padding:7px 0; }
+.fxp-list .icon,.fxp-list .fx-icon { width:16px; height:20px; color:var(--p-red); flex-shrink:0; }
+.fxp-notice { background:#f1f5f6; border:1px solid #dbe4e7; border-left:3px solid #748e9c; border-radius:3px; color:#435c69; padding:16px 18px; font-size:12px; line-height:1.8; }
+.fxp-notice p { margin-top:6px; }
+.fxp-notice--success { background:#eef7f1; border-color:#d6e9dc; border-left-color:#318457; color:#246444; }
+.fxp-notice--warm { background:#fff8e9; border-color:#efe4ca; border-left-color:#b78124; color:#805c20; }
+.fxp-notice--error { background:#fff2f2; border-color:#f0d9dc; border-left-color:#c92532; color:#99313b; }
+.fxp-badge { display:inline-flex; align-items:center; gap:7px; border-radius:4px; padding:7px 10px; font-size:10px; font-weight:600; line-height:1.4; background:#edf1f3; color:#4b6271; white-space:nowrap; }
+.fxp-badge:before { content:''; width:5px; height:5px; border-radius:50%; background:currentColor; }
+.fxp-badge[data-state="awaiting_payment"],.fxp-badge[data-state="quote_requested"],.fxp-badge[data-state="pending"],.fxp-badge[data-state="unknown"],.fxp-badge[data-state="review"] { background:#fff4db; color:#805d1d; }
+.fxp-badge[data-state="in_transit"],.fxp-badge[data-state="out_for_delivery"],.fxp-badge[data-state="customs"] { background:#eaf2fb; color:#315f8d; }
+.fxp-badge[data-state="paid"],.fxp-badge[data-state="delivered"],.fxp-badge[data-state="booked"] { background:#eaf6ef; color:#286b46; }
+.fxp-badge[data-state="failed"],.fxp-badge[data-state="exception"],.fxp-badge[data-state="cancelled"] { background:#fff0f0; color:#ae3541; }
+.fxp-toolbar { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:18px; margin-bottom:22px; }
+.fxp-toolbar h2 { font-size:27px; font-weight:600; letter-spacing:-.035em; }
+.fxp-toolbar p { font-size:11px; color:var(--p-muted); margin-top:7px; }
+.fxp-search { display:flex; align-items:center; gap:11px; border:1px solid #cbd4d8; border-radius:4px; background:#fff; padding:0 13px; min-width:220px; }
+.fxp-search > .icon,.fxp-search > .fx-icon { width:17px; color:var(--p-muted); }
+.fxp-search input { border:0; background:none; min-height:45px; min-width:0; width:100%; padding:10px 0; font-size:13px; color:var(--p-ink); }
+.fxp-search:focus-within { outline:2px solid #ca263333; border-color:var(--p-red); }
+.fxp-search input:focus { outline:0; }
+.fxp-table-wrap { overflow-x:auto; border:1px solid var(--p-line); border-radius:5px; background:#fff; }
+.fxp-table { border-collapse:collapse; width:100%; text-align:left; font-size:12px; }
+.fxp-table th { background:var(--p-paper); color:#677780; font-weight:600; font-size:9px; line-height:1.6; letter-spacing:.7px; padding:16px 18px; white-space:nowrap; }
+.fxp-table td { padding:19px 18px; border-bottom:1px solid #e3e8e6; vertical-align:middle; line-height:1.65; }
+.fxp-table tbody tr:last-child td { border-bottom:0; }
+.fxp-table tbody tr:hover { background:#fafbf9; }
+.fxp-table small { display:block; color:var(--p-muted); font-size:10px; margin-top:5px; line-height:1.6; }
+.fxp-table strong { font-size:12px; font-weight:600; }
+.fxp-empty { padding:45px 25px; text-align:center; border:1px dashed #cbd5d7; border-radius:6px; background:#fafbf9; }
+.fxp-empty > .icon,.fxp-empty > .fx-icon { width:35px; height:35px; margin-bottom:18px; color:#73858f; }
+.fxp-empty h2,.fxp-empty h3 { font-size:23px; margin-bottom:12px; font-weight:600; }
+.fxp-empty p { font-size:12px; color:var(--p-muted); max-width:430px; margin:0 auto 22px; line-height:1.85; }
+.fxp-disclosure { border-bottom:1px solid var(--p-line); padding:0; }
+.fxp-disclosure summary { padding:18px 0; font-size:12px; line-height:1.6; }
+.fxp-disclosure p { font-size:12px; color:var(--p-muted); line-height:1.85; margin:0 0 18px; }
+.fxp-dark { background:#18252d; color:#fff; border-color:#18252d; }
+.fxp-dark .fxp-eyebrow { color:#ff9199; }
+.fxp-dark p { color:#c3d0d8; font-size:12px; line-height:1.85; }
+.fxp-rule { margin:23px 0; border:0; border-top:1px solid var(--p-line); }
+.fxp-sr { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); border:0; white-space:nowrap; }
+.fxp-page [hidden] { display:none!important; }
+.fxp-page button:focus-visible,.fxp-page a:focus-visible,.fxp-page summary:focus-visible { outline:3px solid #c92532; outline-offset:4px; }
+.fxp-page .fxp-dark a:focus-visible { outline-color:#ff9399; }
+@media (max-width:1080px) { .fxp-wrap { padding-inline:30px; } .fxp-columns { grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:22px; } .fxp-card { padding:25px; } }
+@media (max-width:850px) { .fxp-columns { grid-template-columns:1fr; } .fxp-intro-row { align-items:flex-start; flex-direction:column; } .fxp-section { padding-block:35px 50px; } }
+@media (max-width:600px) { .fxp-wrap { padding-inline:20px; } .fxp-intro { padding:23px 0 34px; } .fxp-breadcrumb { margin-bottom:27px; } .fxp-intro h1 { font-size:37px; } .fxp-intro p { font-size:12px; } .fxp-card { padding:23px 20px; } .fxp-card > h2,.fxp-card-head h2 { font-size:22px; } .fxp-form-grid { grid-template-columns:1fr; gap:17px; } .fxp-field input,.fxp-field select,.fxp-field textarea { font-size:16px; } .fxp-card-head { align-items:flex-start; } .fxp-toolbar { align-items:stretch; flex-direction:column; } .fxp-toolbar h2 { font-size:26px; } .fxp-search { min-width:0; width:100%; } .fxp-search input { font-size:16px; } .fxp-form-foot { align-items:stretch; flex-direction:column; gap:16px; } .fxp-form-foot .fxp-btn { width:100%; } .fxp-table td,.fxp-table th { padding:15px; } .fxp-actions { gap:9px; } .fxp-btn { font-size:11px; padding:12px 15px; } }
+@media (prefers-reduced-motion:reduce) { .fxp-page *, .fxp-page *:before,.fxp-page *:after { transition:none!important; animation:none!important; scroll-behavior:auto!important; } }
+@media print { .fxp-intro { padding:15px 0; } .fxp-section { padding:15px 0; } .fxp-wrap { padding:0; max-width:none; } .fxp-btn,.fxp-search { display:none!important; } .fxp-card { break-inside:avoid; } .fxp-table-wrap { overflow:visible; } }
+
+/* END EMBEDDED SHARED STYLES */
+.rt-form-step { display:flex; align-items:center; gap:11px; font-size:16px; font-weight:600; margin-bottom:22px; }
+.rt-form-step > span { width:27px; height:27px; display:grid; place-items:center; background:#fff0f1; border:1px solid #f2d9dc; border-radius:4px; color:var(--p-red); font-size:10px; }
+.rt-step-gap { margin-top:30px; padding-top:27px; border-top:1px solid var(--p-line); }
+.rt-package { padding:17px 17px 13px; border:1px solid #dce2e1; border-radius:5px; background:#fafbf9; margin:20px 0 0; min-width:0; }
+.rt-package legend { padding:0 7px; font-size:10px; font-weight:600; color:#536872; }
+.rt-package-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+.rt-package .fxp-field { font-size:10px; }
+.rt-package input { padding:10px; font-size:13px; min-height:44px; }
+.rt-package-tools { display:flex; justify-content:flex-end; min-height:14px; margin-top:9px; }
+.rt-remove { border:0; background:transparent; padding:5px 0 0; color:var(--p-red); font-size:10px; text-decoration:underline; text-underline-offset:3px; }
+.rt-package-footer { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:15px; margin-top:18px; }
+.rt-package-footer > span { color:var(--p-muted); font-size:10px; }
+.rt-result { border-top:3px solid var(--p-red); }
+.rt-result h2 { margin-bottom:13px; }
+.rt-price { color:var(--p-ink); font-size:35px; letter-spacing:-1.5px; font-weight:600; overflow-wrap:anywhere; margin:22px 0 8px; line-height:1.1; }
+.rt-transit { color:var(--p-muted); font-size:11px; margin-bottom:22px; }
+.rt-charge { display:flex; align-items:center; justify-content:space-between; gap:20px; font-size:12px; padding:13px 0; border-bottom:1px solid var(--p-line); }
+.rt-charge > span { color:var(--p-muted); }
+.rt-charge strong { font-weight:600; text-align:right; }
+.rt-weight-summary { background:var(--p-paper); padding:16px; border-radius:4px; font-size:11px; line-height:1.85; margin:21px 0; color:#506674; }
+.rt-weight-summary strong { color:var(--p-ink); }
+.rt-result .fxp-btn { margin-top:22px; }
+.rt-explanation p { color:var(--p-muted); font-size:12px; line-height:1.85; margin-top:15px; }
+.rt-formula { background:var(--p-paper); border:1px solid var(--p-line); padding:16px; border-radius:4px; font-size:12px; color:#425d6a; line-height:1.9; margin:18px 0; }
+.rt-sheet { margin-top:55px; }
+.rt-sheet-controls { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-bottom:18px; }
+.rt-sheet-controls .fxp-search { flex:1; }
+.rt-sheet-controls select { border:1px solid #cbd4d8; border-radius:4px; background:#fff; font-size:12px; padding:12px 14px; min-height:45px; color:#425864; }
+.rt-sheet-count { font-size:10px; color:var(--p-muted); min-height:17px; margin-bottom:12px; }
+.rt-sheet .fxp-table { min-width:1000px; }
+.rt-sheet .fxp-table td { font-size:11px; }
+.rt-sheet .fxp-table strong { font-size:11px; }
+.rt-results-empty { margin-top:14px; }
+.rt-ready { display:flex; align-items:flex-start; gap:14px; }
+.rt-ready .fxp-icon-tile { flex-shrink:0; }
+.rt-ready h3 { font-size:17px; margin-bottom:9px; }
+@media (max-width:1080px) { .rt-package-grid { grid-template-columns:1fr 1fr; } }
+@media (max-width:850px) and (min-width:601px) { .rt-package-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@media (max-width:600px) { .rt-package { padding:15px 12px 12px; } .rt-package input { font-size:16px; } .rt-price { font-size:32px; } .rt-sheet { margin-top:38px; } .rt-sheet-controls { align-items:stretch; flex-direction:column; } .rt-sheet-controls select { font-size:16px; } }
+</style>
+{% endblock %}
+{% block content %}
+{% set weights = request.form.getlist('weight') %}{% set lengths = request.form.getlist('length') %}{% set widths = request.form.getlist('width') %}{% set heights = request.form.getlist('height') %}
+{% set requested_count = [weights|length,lengths|length,widths|length,heights|length,1]|max %}{% set package_count = [requested_count,20]|min %}
+<div class="fxp-page">
+  <section class="fxp-intro"><div class="fxp-wrap"><nav class="fxp-breadcrumb" aria-label="Breadcrumb"><a href="{{ url_for('index') }}">Home</a><span aria-hidden="true">/</span><span aria-current="page">Rates & transit</span></nav><div class="fxp-intro-row"><div><span class="fxp-eyebrow">A CLEARER PLAN FOR YOUR NEXT DELIVERY</span><h1>Know the route.<br><span>Understand the cost.</span></h1><p>Check your cargo against published route and service rates. For a route that needs individual review, request a tailored quotation.</p></div><a class="fxp-btn fxp-btn--line" href="{{ url_for('rate_sheet') }}">{{ icon('download') }} Download rate sheet</a></div></div></section>
+  <div class="fxp-wrap fxp-section">
+    <div class="fxp-columns">
+      <section class="fxp-card" aria-labelledby="rt-form-heading"><div class="fxp-card-head"><h2 id="rt-form-heading">Calculate your shipping rate</h2><span class="fxp-icon-tile">{{ icon('globe') }}</span></div>
+        <form method="post" action="{{ url_for('rates') }}" data-rt-form>
+          {{ csrf() }}<div class="rt-form-step"><span>01</span> Route & service</div>
+          <div class="fxp-form-grid">
+            {% for name,label,default in [('origin','From country','KE'),('destination','To country',request.args.get('destination',''))] %}<label class="fxp-field" for="rt-{{ name }}"><span>{{ label }} *</span><select id="rt-{{ name }}" name="{{ name }}" required><option value="">Select country / territory</option>{% for code,country in countries %}<option value="{{ code }}"{% if request.form.get(name,default) == code %} selected{% endif %}>{{ country }}</option>{% endfor %}</select></label>{% endfor %}
+            {% for name,label in [('origin_city','From city / town'),('destination_city','To city / town')] %}<label class="fxp-field" for="rt-{{ name }}"><span>{{ label }} *</span><input id="rt-{{ name }}" name="{{ name }}" required maxlength="80" value="{{ request.form.get(name,'') }}"></label>{% endfor %}
+            <label class="fxp-field" for="rt-service"><span>Service *</span><select id="rt-service" name="service" required>{% for key,label in services.items() %}<option value="{{ key }}"{% if request.form.get('service') == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+            <label class="fxp-field" for="rt-date"><span>Shipping date *</span><input id="rt-date" name="ship_date" type="date" required min="{{ today }}" value="{{ request.form.get('ship_date',today) }}"></label>
+          </div>
+          <div class="rt-form-step rt-step-gap"><span>02</span> Packed weight & dimensions</div><p class="fxp-subtle">Add each package separately, using its outside dimensions. Rates are checked against the actual and dimensional weight of each package.</p>
+          <div data-rt-packages>{% for i in range(package_count) %}{{ rt_package(i+1,weights[i] if i < weights|length else '',lengths[i] if i < lengths|length else '',widths[i] if i < widths|length else '',heights[i] if i < heights|length else '') }}{% endfor %}</div>
+          <div class="rt-package-footer"><button type="button" class="fxp-btn fxp-btn--line fxp-btn--small" data-rt-add hidden>+ Add another package</button><span data-rt-count role="status" aria-live="polite">{{ package_count }} {{ 'package' if package_count == 1 else 'packages' }}</span></div>
+          <p class="fxp-note" data-rt-limit hidden>For more than 20 packages, <a href="{{ url_for('support', enquiry='quote') }}">request a tailored quote</a>.</p><noscript><p class="fxp-note">Enable JavaScript to add or remove package rows. You can still submit the package details shown above.</p></noscript>
+          <div class="fxp-form-foot"><button class="fxp-btn fxp-btn--red" type="submit">Check published rates {{ icon('arrow') }}</button><p>This checks pricing and transit estimates. No booking or payment is made.</p></div>
+        </form>
+        <template id="rt-package-template">{{ rt_package('new') }}</template>
+      </section>
+      <aside class="fxp-stack" aria-label="Rate results and guidance">
+        {% if quote %}<section class="fxp-card rt-result" aria-labelledby="rt-result-heading"><span class="fxp-eyebrow">PUBLISHED SHIPPING RATE</span><h2 id="rt-result-heading">{{ quote.tariff }}</h2><div class="rt-price">{{ money(quote.total_minor,quote.currency) }}</div><p class="rt-transit">{{ quote.transit }} · estimated transit</p>{% for label,key in [('Transport','transport_minor'),('Fuel surcharge','fuel_minor'),('Handling','handling_minor'),('Shipping tax','tax_minor')] %}<div class="rt-charge"><span>{{ label }}</span><strong>{{ money(quote[key],quote.currency) }}</strong></div>{% endfor %}<div class="rt-weight-summary">Actual weight: <strong>{{ quote.actual_kg }} kg</strong><br>Dimensional weight: <strong>{{ quote.dimensional_kg }} kg</strong><br>Billable weight: <strong>{{ quote.billable_kg }} kg</strong><br>Dimensional divisor: <strong>{{ quote.divisor }}</strong></div><p class="fxp-note">{{ quote.duties }}</p><a class="fxp-btn fxp-btn--red fxp-btn--full" href="{{ url_for('ship') }}">Create your shipment {{ icon('arrow') }}</a></section>
+        {% elif searched %}<section class="fxp-card rt-result"><span class="fxp-eyebrow">INDIVIDUAL ROUTE REVIEW</span><h2>This route needs a tailored quote.</h2><p class="fxp-subtle">Submit your shipment details so the team can confirm availability, charges and estimated transit before you pay.</p><a class="fxp-btn fxp-btn--red fxp-btn--full" href="{{ url_for('ship') }}">Request a shipping quote {{ icon('arrow') }}</a></section>
+        {% else %}<section class="fxp-card"><div class="rt-ready"><span class="fxp-icon-tile">{{ icon('document') }}</span><div><h3>Your result will appear here.</h3><p class="fxp-subtle">Complete the route, service, date and package details to check the available published rate.</p></div></div></section>{% endif %}
+        <section class="fxp-card rt-explanation"><h2>How pricing works</h2><p>For each package, we compare its actual weight with its dimensional weight, then apply the published rate for the route and service.</p><div class="rt-formula">Dimensional weight =<br><strong>length × width × height ÷ rate divisor</strong></div><p>Transport, fuel, handling and shipping tax are shown separately. Customs duties, destination taxes and exceptional charges are confirmed separately.</p><p>For oversized cargo or special handling, contact the team before booking.</p><a class="fxp-link" href="{{ url_for('guide') }}">Prepare your shipment {{ icon('arrow') }}</a></section>
+      </aside>
+    </div>
+    <section class="rt-sheet" aria-labelledby="rt-sheet-heading" data-rt-sheet><div class="fxp-toolbar"><div><span class="fxp-eyebrow">APPROVED ROUTES & CHARGES</span><h2 id="rt-sheet-heading">FabsExpress charge sheet</h2><p>Currently active published tariffs.</p></div><a class="fxp-btn fxp-btn--line" href="{{ url_for('rate_sheet') }}">{{ icon('download') }} Download CSV</a></div>
+      {% if tariffs %}<div class="rt-sheet-controls" hidden data-rt-sheet-controls><label class="fxp-search">{{ icon('search') }}<span class="fxp-sr">Search published tariffs</span><input type="search" placeholder="Search country, city or zone" maxlength="100" data-rt-tariff-search></label><label><span class="fxp-sr">Filter tariffs by service</span><select data-rt-tariff-service><option value="">All services</option>{% for key,label in services.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select></label></div><p class="rt-sheet-count" data-rt-sheet-count role="status" aria-live="polite" hidden></p>
+      <div class="fxp-table-wrap" tabindex="0" role="region" aria-label="Published route tariff table"><table class="fxp-table"><caption class="fxp-sr">Approved charges, weight limits, service and validity</caption><thead><tr><th scope="col">Route / zone</th><th scope="col">Service</th><th scope="col">Base charge</th><th scope="col">Extra weight</th><th scope="col">Max kg</th><th scope="col">Fuel / tax</th><th scope="col">Handling</th><th scope="col">Transit</th><th scope="col">Valid to</th></tr></thead><tbody>{% for r in tariffs %}<tr data-rt-tariff data-service="{{ r.service }}" data-search="{{ r.origin }} {{ r.destination }} {{ country_name(r.origin) }} {{ country_name(r.destination) }} {{ r.origin_city }} {{ r.destination_city }} {{ r.zone }} {{ r.name }}"><td><strong>{{ r.origin }} → {{ r.destination }}</strong><small>{{ r.origin_city or 'Country-wide' }} → {{ r.destination_city or 'Country-wide' }}</small><small>{{ r.zone }} · divisor {{ r.divisor }}</small></td><td>{{ services.get(r.service,r.service) }}</td><td>{{ money(r.base_minor,r.currency) }}<small>Includes {{ r.included_kg }} kg</small></td><td>{{ money(r.step_minor,r.currency) }}<small>Per {{ r.step_kg }} kg</small></td><td>{{ r.max_kg }}</td><td>{{ r.fuel_bps/100 }}% / {{ r.tax_bps/100 }}%</td><td>{{ money(r.handling_minor,r.currency) }}</td><td>{{ r.min_days }}–{{ r.max_days }} days</td><td>{{ r.valid_to|datefmt }}</td></tr>{% endfor %}</tbody></table></div>
+      <div class="fxp-empty rt-results-empty" data-rt-no-tariffs hidden><h3>No matching published tariffs.</h3><p>Clear your filters or request a quote for your route.</p><button class="fxp-btn fxp-btn--dark" type="button" data-rt-clear-tariffs>Clear filters</button></div><p class="fxp-note">Rates apply to the displayed route, weight range and validity period. City-specific tariffs take precedence over country-wide rates; newer approved tariffs take precedence when the same lane and weight bands overlap. Transit estimates exclude collection day, weekends, public holidays and customs delays.</p>
+      {% else %}<div class="fxp-empty">{{ icon('globe') }}<h3>Request a route-specific quote.</h3><p>Published rates will appear here once confirmed. Send your shipment details for a quotation before payment.</p><a class="fxp-btn fxp-btn--red" href="{{ url_for('ship') }}">Request a shipping quote {{ icon('arrow') }}</a></div>{% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+{{ super() }}
+<script nonce="{{ nonce }}">
+(() => {
+  'use strict';
+  const form = document.querySelector('[data-rt-form]');
+  if (form) {
+    const list = form.querySelector('[data-rt-packages]');
+    const add = form.querySelector('[data-rt-add]');
+    const count = form.querySelector('[data-rt-count]');
+    const limit = form.querySelector('[data-rt-limit]');
+    const template = document.getElementById('rt-package-template');
+    const update = () => {
+      const rows = [...list.querySelectorAll('[data-rt-package]')];
+      rows.forEach((row,index) => {
+        const number = index + 1;
+        row.querySelector('[data-rt-number]').textContent = number;
+        row.querySelectorAll('[data-rt-field]').forEach(input => {
+          input.id = `rt-${input.dataset.rtField}-${number}`;
+          input.closest('label').htmlFor = input.id;
+        });
+        const remove = row.querySelector('[data-rt-remove]');
+        remove.hidden = rows.length === 1;
+        remove.setAttribute('aria-label',`Remove package ${number}`);
+      });
+      count.textContent = `${rows.length} ${rows.length === 1 ? 'package' : 'packages'} · maximum 20`;
+      add.disabled = rows.length >= 20; limit.hidden = rows.length < 20;
+    };
+    add.hidden = false; update();
+    add.addEventListener('click', () => {
+      if (list.querySelectorAll('[data-rt-package]').length >= 20) return;
+      const row = template.content.firstElementChild.cloneNode(true);
+      list.append(row); update(); row.querySelector('input').focus();
+    });
+    list.addEventListener('click', event => {
+      const remove = event.target.closest('[data-rt-remove]');
+      if (!remove || list.querySelectorAll('[data-rt-package]').length <= 1) return;
+      const row = remove.closest('[data-rt-package]');
+      const next = row.nextElementSibling || row.previousElementSibling;
+      row.remove(); update(); next?.querySelector('input')?.focus();
+    });
+  }
+  const sheet = document.querySelector('[data-rt-sheet]');
+  const controls = sheet?.querySelector('[data-rt-sheet-controls]');
+  if (controls) {
+    const search = controls.querySelector('[data-rt-tariff-search]');
+    const service = controls.querySelector('[data-rt-tariff-service]');
+    const rows = [...sheet.querySelectorAll('[data-rt-tariff]')];
+    const count = sheet.querySelector('[data-rt-sheet-count]');
+    const empty = sheet.querySelector('[data-rt-no-tariffs]');
+    const filter = () => {
+      const words = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      let visible = 0;
+      rows.forEach(row => { const match = (!service.value || row.dataset.service === service.value) && words.every(word => row.dataset.search.toLowerCase().includes(word)); row.hidden = !match; if (match) visible++; });
+      count.textContent = `${visible} of ${rows.length} published tariffs shown`; count.hidden = false; empty.hidden = visible !== 0;
+    };
+    controls.hidden = false;
+    search.addEventListener('input',filter); service.addEventListener('change',filter);
+    sheet.querySelector('[data-rt-clear-tariffs]').addEventListener('click', () => { search.value=''; service.value=''; filter(); search.focus(); });
+  }
+})();
+</script>
+{% endblock %}

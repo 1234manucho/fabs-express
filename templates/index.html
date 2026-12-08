@@ -1,10 +1,529 @@
-{% extends 'base.html' %}{% from 'macros.html' import icon with context %}{% block content %}
-<section class="hero"><img class="hero-image" src="{{ url_for('static',filename='images/truck.jpg') }}" alt="A freight truck travelling along an open road" width="1800" height="1193" fetchpriority="high"><div class="hero-shade"></div><div class="wrap hero-inner"><div class="eyebrow light"><span></span> FROM KENYA. TO YOUR WORLD.</div><h1>Your world.<br><em>Delivered.</em></h1><p>Across town or across borders.<br>One place to ship, manage and track.</p><a class="hero-link" href="{{ url_for('services_page') }}">Discover FabsExpress {{ icon('arrow') }}</a></div><div class="hero-caption">ON THE ROAD. ALWAYS FORWARD.</div></section>
-<section class="shipping-tools wrap" aria-label="Shipping tools"><div class="tool-tabs" role="tablist" aria-label="Choose a shipping task"><button id="tab-rates" role="tab" aria-selected="false" aria-controls="panel-rates" data-tab="rates">{{ icon('document') }}<span>Rates & transit times</span></button><button id="tab-track" class="active" role="tab" aria-selected="true" aria-controls="panel-track" data-tab="track">{{ icon('box') }}<span>Track a shipment</span></button><button id="tab-ship" role="tab" aria-selected="false" aria-controls="panel-ship" data-tab="ship">{{ icon('truck') }}<span>Ship a package</span></button></div><div class="tool-body"><div id="panel-track" role="tabpanel" aria-labelledby="tab-track"><form action="{{ url_for('track') }}" class="track-form"><label for="home-tracking">TRACKING NUMBER<input id="home-tracking" name="tracking" placeholder="Enter your tracking number" required maxlength="28" autocomplete="off"></label><button type="submit" class="btn btn-primary">Track shipment {{ icon('arrow') }}</button></form><div class="tool-hint"><span>Follow your package from collection to delivery.</span><a href="{{ url_for('dashboard') }}">Manage all shipments ↗</a></div></div><div id="panel-rates" role="tabpanel" aria-labelledby="tab-rates" hidden><div class="tool-cta"><div><h3>A clear price for your next delivery.</h3><p>Check route availability, package weight and transit estimates.</p></div><a class="btn btn-primary" href="{{ url_for('rates') }}">Get a shipping rate {{ icon('arrow') }}</a></div></div><div id="panel-ship" role="tabpanel" aria-labelledby="tab-ship" hidden><div class="tool-cta"><div><h3>Where are we taking your package?</h3><p>Add your addresses and package details to arrange a shipment.</p></div><a class="btn btn-primary" href="{{ url_for('ship') }}">Create a shipment {{ icon('arrow') }}</a></div></div></div></section>
-<div class="wrap quick-actions"><a href="{{ url_for('ship') }}">{{ icon('calendar') }} Schedule a pickup {{ icon('arrow') }}</a><a href="{{ url_for('guide') }}">{{ icon('box') }} Get packaging guidance {{ icon('arrow') }}</a><a href="{{ url_for('support') }}">{{ icon('mail') }} Talk to our shipping team {{ icon('arrow') }}</a></div>
-<section class="section wrap"><div class="section-heading"><div><div class="eyebrow">MADE FOR EVERY JOURNEY</div><h2>Big possibilities.<br>Whatever you’re sending.</h2></div><p>A parcel for family. Stock for your business.<br>Find the right way to move it with FabsExpress.</p></div><div class="service-grid"><a class="service-card" href="{{ url_for('services_page') }}#domestic"><div class="service-img"><img src="{{ url_for('static',filename='images/truck.jpg') }}" alt="Road freight truck" loading="lazy"><span>01 / DOMESTIC</span></div><div class="service-copy"><h3>Closer to your customers.</h3><p>Plan collections and deliveries within Kenya, with updates along the way.</p><span class="text-link">Domestic shipping {{ icon('arrow') }}</span></div></a><a class="service-card" href="{{ url_for('services_page') }}#regional"><div class="service-img"><img src="{{ url_for('static',filename='images/warehouse.jpg') }}" alt="Shelving and goods inside a warehouse" loading="lazy"><span>02 / REGIONAL</span></div><div class="service-copy"><h3>Across borders. Connected.</h3><p>Request delivery to Uganda, Tanzania, Rwanda, Burundi and Zambia.</p><span class="text-link">Regional shipping {{ icon('arrow') }}</span></div></a><a class="service-card" href="{{ url_for('services_page') }}#international"><div class="service-img"><img src="{{ url_for('static',filename='images/port.jpg') }}" alt="Containers at an international shipping terminal" loading="lazy"><span>03 / INTERNATIONAL</span></div><div class="service-copy"><h3>Take your business further.</h3><p>Arrange imports and exports, with route and customs requirements confirmed before shipping.</p><span class="text-link">International shipping {{ icon('arrow') }}</span></div></a></div></section>
-<section class="visibility-section"><div class="wrap visibility-grid"><div class="visibility-photo"><img src="{{ url_for('static',filename='images/warehouse.jpg') }}" alt="Organised stock ready for warehouse dispatch" loading="lazy"><span>{{ icon('pin') }} FROM WAREHOUSE TO DESTINATION</span></div><div class="visibility-copy"><div class="eyebrow">STAY CLOSE. EVEN FROM FAR AWAY.</div><h2>Your shipment.<br>In sight.</h2><p>Know when your package is collected, leaves the warehouse and arrives. Sign in to follow the latest vehicle location when your delivery has an active GPS feed.</p><ul class="check-list"><li>{{ icon('check') }} Time-stamped shipment updates</li><li>{{ icon('check') }} Vehicle location from actual GPS readings</li><li>{{ icon('check') }} Delivery confirmation in your account</li></ul><a class="btn btn-dark" href="{{ url_for('track') }}">Track your shipment {{ icon('arrow') }}</a></div></div></section>
-<section class="section wrap"><div class="section-heading"><div><div class="eyebrow">YOUR NEXT DESTINATION</div><h2>From Kenya.<br>Beyond expectations.</h2></div><a class="text-link" href="{{ url_for('rates') }}">Check your route {{ icon('arrow') }}</a></div><div class="destinations">{% for code,label in [('KE','Kenya'),('UG','Uganda'),('TZ','Tanzania'),('RW','Rwanda'),('BI','Burundi'),('ZM','Zambia')] %}<a href="{{ url_for('rates',destination=code) }}"><span class="country-code">{{ code }}</span><span>{{ label }}</span>{{ icon('arrow') }}</a>{% endfor %}</div><p class="fineprint">Sending somewhere else? Choose your country when requesting a quote. Service availability and transit times are confirmed for each route.</p></section>
-<section class="business-banner"><div class="wrap"><div><div class="eyebrow light">LESS ADMIN. MORE BUSINESS.</div><h2>Every shipment.<br>One account.</h2><p>Book, pay, download your documents and follow every delivery.</p><a href="{{ url_for('auth.register') }}" class="btn btn-white">Open a shipping account {{ icon('arrow') }}</a></div><div class="business-side"><div>{{ icon('box') }}<span>Manage your shipments</span></div><div>{{ icon('document') }}<span>Keep your documents together</span></div><div>{{ icon('card') }}<span>M-Pesa & DPO card checkout</span></div></div></div></section>
-<section class="section wrap help-section"><div><div class="eyebrow">A LITTLE PREPARATION GOES A LONG WAY</div><h2>Ready. Packed. On its way.</h2></div><a href="{{ url_for('guide') }}"><span>01</span><div><h3>Pack with care</h3><p>Choose suitable packaging and measure your parcel.</p></div>{{ icon('arrow') }}</a><a href="{{ url_for('guide') }}#customs"><span>02</span><div><h3>Get your documents ready</h3><p>Prepare the information required for cross-border shipments.</p></div>{{ icon('arrow') }}</a><a href="{{ url_for('support') }}"><span>03</span><div><h3>Let’s work out the details</h3><p>Contact us about a larger shipment or a specific destination.</p></div>{{ icon('arrow') }}</a></section>
+{% extends 'base.html' %}
+{% block title %}FabsExpress · Sourcing, shipping & logistics{% endblock %}
+{% block head %}
+{{ super() }}
+<style nonce="{{ nonce }}">
+/* Homepage styles live here. Shared styles are inside base.html. */
+.fx-hero { background: #151c22; color: #fff; position: relative; overflow: hidden; }
+.fx-hero-inner { position: relative; z-index: 2; min-height: 616px; display: flex; align-items: center; padding-top: 70px; padding-bottom: 109px; pointer-events: none; }
+.fx-hero-copy { width: 57%; pointer-events: auto; }
+.fx-hero .fx-eyebrow { display: flex; align-items: center; gap: 10px; font-size: 9px; letter-spacing: 2px; margin-bottom: 27px; }
+.fx-small-square { width: 6px; height: 6px; background: #ff6870; display: inline-block; }
+.fx-hero h1 { font-size: clamp(60px, 6.4vw, 90px); letter-spacing: -.065em; line-height: 1.02; font-weight: 700; margin: 0 0 26px; }
+.fx-hero h1 span { color: #ff6971; }
+.fx-hero-copy > p { font-size: 16px; line-height: 1.75; color: #d8e0e4; max-width: 430px; margin: 0 0 30px; }
+.fx-hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 25px; }
+.fx-hero-link { display: inline-flex; align-items: center; gap: 15px; font-size: 12px; padding: 10px 0; border-bottom: 1px solid #96a3aa; }
+.fx-hero-link:hover { color: #ff9da3; }
+.fx-hero-link .fx-icon { width: 17px; }
+.fx-hero-footnote { display: flex; align-items: center; gap: 25px; margin-top: 36px; font-size: 10px; color: #c8d1d6; }
+.fx-hero-footnote span, .fx-hero-footnote a { display: flex; align-items: center; gap: 8px; }
+.fx-hero-footnote .fx-icon { width: 14px; height: 14px; }
+.fx-hero-footnote a { border-left: 1px solid #ffffff30; padding-left: 25px; }
+.fx-hero-photo { position: absolute; right: 0; top: 0; bottom: 0; width: 52%; background: #26343c; }
+.fx-hero-photo > img { width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; }
+.fx-hero-photo:after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #151c22 0%, #151c2230 35%, #151c2200 75%), linear-gradient(0deg, #151c2255, transparent 45%); }
+.fx-photo-label { position: absolute; bottom: 108px; right: 48px; z-index: 1; color: #fff; display: flex; align-items: center; gap: 17px; font-size: 9px; letter-spacing: 1.8px; padding-bottom: 13px; border-bottom: 1px solid #ffffff80; }
+.fx-photo-label .fx-icon { width: 17px; }
+.fx-tools { position: relative; z-index: 3; margin-top: -50px; }
+.fx-tool-card { border: 1px solid var(--fx-line); border-radius: 7px; background: #fff; box-shadow: 0 14px 40px #1520280c; overflow: hidden; }
+.fx-tab-bar { display: grid; grid-template-columns: repeat(3, 1fr); background: #f5f6f3; border-bottom: 1px solid var(--fx-line); }
+.fx-tab-bar > button { border: 0; border-right: 1px solid var(--fx-line); background: none; padding: 22px 30px; display: flex; align-items: center; gap: 12px; color: #626c73; font-size: 13px; font-weight: 600; position: relative; }
+.fx-tab-bar > button:last-child { border-right: 0; }
+.fx-tab-bar > button[aria-selected="true"] { background: #fff; color: var(--fx-ink); }
+.fx-tab-bar > button[aria-selected="true"]:after { content: ""; height: 3px; position: absolute; bottom: -1px; left: 30px; right: 30px; background: var(--fx-red); }
+.fx-tab-bar > button[aria-selected="true"] > .fx-icon { color: var(--fx-red); }
+.fx-tab-bar > button:focus-visible { outline-offset: -5px; }
+.fx-tab-number { margin-left: auto; font-size: 10px; color: #737d83; font-weight: 400; }
+.fx-tool-panel { padding: 28px 30px 22px; }
+.fx-tool-panel + .fx-tool-panel { border-top: 1px solid var(--fx-line); }
+.fx-tool-card.fx-enhanced .fx-tool-panel { border-top: 0; }
+.fx-panel-heading { font-size: 19px; line-height: 1.4; letter-spacing: -.03em; margin-bottom: 20px; }
+.fx-quick-quote { display: grid; grid-template-columns: 1.15fr 1fr 1fr auto; gap: 16px; align-items: end; }
+.fx-tool-note { display: flex; justify-content: space-between; gap: 15px; font-size: 10px; line-height: 1.5; color: var(--fx-muted); margin-top: 18px; }
+.fx-tool-note a { display: inline-flex; gap: 7px; align-items: center; color: #39464e; }
+.fx-tool-note .fx-icon { width: 12px; height: 12px; }
+.fx-tracking-form { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 18px; }
+.fx-calculator-intro { font-size: 12px; color: var(--fx-muted); margin-top: -9px; margin-bottom: 19px; }
+.fx-volume-form fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.fx-volume-fields { display: grid; grid-template-columns: 1fr 1fr 1fr 1.25fr .8fr auto; gap: 13px; align-items: end; }
+.fx-volume-result { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 20px; padding: 15px 18px; background: var(--fx-paper); border-left: 3px solid var(--fx-red); }
+.fx-volume-result output { font-size: 14px; font-weight: 600; }
+.fx-volume-result .fx-link { font-size: 11px; }
+.fx-route-strip { border-bottom: 1px solid var(--fx-line); }
+.fx-route-strip > div { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-block: 32px; }
+.fx-route-strip span:not(.fx-route-line) { display: flex; align-items: center; gap: 13px; color: #56636a; font-size: 12px; font-weight: 600; }
+.fx-route-strip .fx-icon { width: 21px; height: 21px; }
+.fx-route-line { flex: 1; height: 1px; background: #dce1e1; max-width: 100px; }
+.fx-service-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; padding: 1px; background: var(--fx-line); border-radius: 5px; overflow: hidden; }
+.fx-service-card { display: flex; flex-direction: column; background: #fff; padding: 30px; transition: background .2s; }
+.fx-service-card:hover { background: #f9faf7; }
+.fx-service-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 31px; }
+.fx-service-card .fx-eyebrow { font-size: 9px; margin-bottom: 9px; }
+.fx-service-card h3 { font-size: 22px; font-weight: 600; letter-spacing: -.035em; line-height: 1.25; margin-bottom: 15px; }
+.fx-service-card p { font-size: 12px; line-height: 1.85; color: var(--fx-muted); margin-bottom: 24px; }
+.fx-service-bottom { margin-top: auto; display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 600; }
+.fx-service-bottom > span { width: 31px; height: 31px; border: 1px solid var(--fx-line); display: grid; place-items: center; border-radius: 50%; transition: background .2s, color .2s; }
+.fx-service-bottom .fx-icon { width: 15px; height: 15px; }
+.fx-service-card:hover .fx-service-bottom > span { background: var(--fx-red); color: #fff; border-color: var(--fx-red); }
+.fx-service-extra { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 15px; padding: 24px 0 0; font-size: 11px; color: var(--fx-muted); }
+.fx-service-extra > div { display: flex; flex-wrap: wrap; gap: 24px; }
+.fx-service-extra a { display: inline-flex; align-items: center; gap: 10px; color: var(--fx-ink); font-weight: 600; }
+.fx-service-extra .fx-icon { width: 15px; height: 15px; color: var(--fx-red); }
+.fx-feature-section { background: var(--fx-paper); padding: 85px 0; }
+.fx-feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9%; align-items: center; }
+.fx-feature-photo { position: relative; height: 610px; }
+.fx-feature-photo > img { width: 100%; height: 100%; object-fit: cover; border-radius: 5px; }
+.fx-photo-caption { background: var(--fx-red); color: #fff; position: absolute; left: 0; bottom: 0; right: 12%; display: flex; align-items: center; gap: 19px; padding: 27px 30px; border-radius: 0 5px 0 5px; }
+.fx-photo-caption > .fx-icon { width: 30px; height: 30px; }
+.fx-photo-caption span { font-size: 8px; letter-spacing: 1.8px; line-height: 1.5; }
+.fx-photo-caption strong { display: inline-block; font-size: 18px; letter-spacing: -.3px; font-weight: 500; margin-top: 5px; }
+.fx-feature-copy h2 { font-size: clamp(37px, 4vw, 54px); line-height: 1.05; letter-spacing: -.05em; margin-bottom: 23px; font-weight: 600; }
+.fx-feature-copy > p { font-size: 13px; line-height: 1.85; color: var(--fx-muted); max-width: 440px; }
+.fx-value-list { margin: 22px 0 28px; }
+.fx-value-list > div { display: flex; gap: 20px; border-bottom: 1px solid #d9dfdc; padding: 18px 0; }
+.fx-value-list > div > span { color: var(--fx-red); font-size: 10px; padding-top: 3px; }
+.fx-value-list h3 { font-size: 16px; line-height: 1.4; margin-bottom: 5px; }
+.fx-value-list p { font-size: 11px; line-height: 1.8; color: var(--fx-muted); max-width: 370px; }
+.fx-process { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--fx-line); }
+.fx-process li { position: relative; padding: 30px 29px 0 0; }
+.fx-process li + li { padding-left: 28px; border-left: 1px solid var(--fx-line); }
+.fx-process li > .fx-icon { width: 30px; height: 30px; color: #4f6069; margin-bottom: 30px; }
+.fx-process-number { position: absolute; right: 28px; top: 33px; font-size: 11px; color: var(--fx-red); }
+.fx-process h3 { font-size: 17px; letter-spacing: -.025em; margin-bottom: 12px; }
+.fx-process p { font-size: 12px; color: var(--fx-muted); line-height: 1.85; }
+.fx-account-section { background: #182228; color: #fff; padding: 75px 0; }
+.fx-account-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10%; align-items: center; }
+.fx-account-grid h2 { font-size: 54px; line-height: 1.05; letter-spacing: -.055em; margin-bottom: 24px; font-weight: 600; }
+.fx-account-grid > div > p { font-size: 13px; color: #c2cdd3; max-width: 390px; line-height: 1.9; margin-bottom: 27px; }
+.fx-account-options > a { display: flex; align-items: center; gap: 20px; padding: 29px 0; border-bottom: 1px solid #ffffff25; }
+.fx-account-options > a > .fx-icon { margin-left: auto; width: 19px; }
+.fx-account-options > a:hover strong { color: #ff9299; }
+.fx-outline-icon { width: 49px; height: 49px; border: 1px solid #ffffff35; border-radius: 5px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.fx-outline-icon .fx-icon { color: #ff8991; }
+.fx-account-options strong { font-size: 18px; font-weight: 500; display: block; margin-bottom: 7px; }
+.fx-account-options small { display: block; font-size: 11px; color: #c0ccd2; line-height: 1.6; }
+.fx-destinations { display: grid; grid-template-columns: repeat(6, 1fr); border: 1px solid var(--fx-line); border-radius: 5px; overflow: hidden; }
+.fx-destinations > a { padding: 26px 24px; border-right: 1px solid var(--fx-line); position: relative; }
+.fx-destinations > a:last-child { border: 0; }
+.fx-destinations > a:hover { background: var(--fx-paper); }
+.fx-destination-code { font-size: 34px; display: block; line-height: 1; font-weight: 400; letter-spacing: -1.5px; color: #77868e; margin-bottom: 19px; }
+.fx-destinations strong { font-size: 12px; font-weight: 600; }
+.fx-destinations .fx-icon { position: absolute; right: 19px; top: 26px; width: 15px; height: 15px; color: var(--fx-red); }
+.fx-faq-section { background: var(--fx-paper); padding: 75px 0 85px; }
+.fx-faq-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: 9%; }
+.fx-faq-grid h2 { font-size: 43px; letter-spacing: -.045em; font-weight: 600; margin-bottom: 24px; }
+.fx-faq-grid > div > p { color: var(--fx-muted); font-size: 12px; margin-bottom: 9px; }
+.fx-faq-list details { padding: 0; border-bottom: 1px solid #d3dad7; }
+.fx-faq-list details:first-child { border-top: 1px solid #d3dad7; }
+.fx-faq-list summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 14px; line-height: 1.55; padding: 22px 0; letter-spacing: -.15px; }
+.fx-faq-list summary::-webkit-details-marker { display: none; }
+.fx-faq-list summary .fx-icon { width: 16px; height: 16px; color: var(--fx-red); }
+.fx-faq-list details[open] summary .fx-icon { transform: rotate(45deg); }
+.fx-faq-list details p { font-size: 12px; color: var(--fx-muted); margin: -4px 34px 22px 0; line-height: 1.85; }
+@media (max-width: 1250px) {
+.fx-hero-copy { width: 58%; }
+.fx-hero h1 { font-size: 76px; }
+.fx-hero-actions { gap: 18px; }
+.fx-hero-actions .fx-button { font-size: 12px; padding: 15px 19px; }
+.fx-quick-quote { grid-template-columns: 1fr 1fr; }
+.fx-hero-inner { min-height: 580px; }
+.fx-feature-grid { gap: 7%; }
+.fx-feature-photo { height: 580px; }
+.fx-volume-fields { grid-template-columns: 1fr 1fr 1fr; }
+}
+@media (max-width: 979px) {
+.fx-hero h1 { font-size: 65px; }
+.fx-hero-copy { width: 64%; }
+.fx-hero-copy > p { max-width: 365px; font-size: 14px; }
+.fx-hero-inner { min-height: 570px; padding-top: 55px; padding-bottom: 95px; }
+.fx-hero-photo { width: 58%; }
+.fx-hero-photo:after { background: linear-gradient(90deg, #151c22, #151c2270 50%, #151c2222); }
+.fx-photo-label { display: none; }
+.fx-hero-actions { gap: 16px; }
+.fx-hero-footnote { gap: 12px; font-size: 9px; }
+.fx-hero-footnote a { padding-left: 12px; }
+.fx-tab-bar > button { padding: 20px; gap: 10px; font-size: 12px; }
+.fx-tab-number { display: none; }
+.fx-tab-bar > button[aria-selected="true"]:after { left: 20px; right: 20px; }
+.fx-service-card { padding: 24px; }
+.fx-service-card h3 { font-size: 19px; }
+.fx-service-card p { font-size: 11px; }
+.fx-service-extra { flex-direction: column; }
+.fx-feature-grid { gap: 35px; }
+.fx-feature-photo { height: 590px; }
+.fx-photo-caption { padding: 20px; right: 6%; gap: 12px; }
+.fx-photo-caption strong { font-size: 15px; }
+.fx-feature-copy h2 { font-size: 40px; }
+.fx-feature-copy > p { font-size: 12px; }
+.fx-value-list > div { gap: 14px; }
+.fx-value-list h3 { font-size: 14px; }
+.fx-process { grid-template-columns: 1fr 1fr; gap: 28px 0; }
+.fx-process li:nth-child(3) { padding-left: 0; border-left: 0; }
+.fx-account-grid { gap: 45px; }
+.fx-account-grid h2 { font-size: 47px; }
+.fx-account-options > a { gap: 14px; }
+.fx-account-options strong { font-size: 16px; }
+.fx-outline-icon { width: 42px; height: 42px; }
+.fx-destinations { grid-template-columns: repeat(3, 1fr); }
+.fx-destinations > a:nth-child(-n/**/+3) { border-bottom: 1px solid var(--fx-line); }
+.fx-destinations > a:nth-child(3n) { border-right: 0; }
+.fx-faq-grid { grid-template-columns: .75fr 1.25fr; gap: 35px; }
+.fx-faq-grid h2 { font-size: 35px; }
+.fx-faq-list summary { font-size: 13px; }
+}
+@media (max-width: 680px) {
+.fx-hero-inner { min-height: 600px; padding-top: 54px; padding-bottom: 95px; align-items: flex-start; }
+.fx-hero-copy { width: 100%; }
+.fx-hero h1 { font-size: clamp(53px, 12vw, 76px); line-height: 1.02; margin-bottom: 23px; }
+.fx-hero .fx-eyebrow { font-size: 8px; letter-spacing: 1.5px; margin-bottom: 29px; }
+.fx-hero-copy > p { max-width: 340px; font-size: 14px; margin-bottom: 28px; }
+.fx-hero-photo { width: 100%; opacity: .43; }
+.fx-hero-photo img { object-position: 64% 55%; }
+.fx-hero-photo:after { background: linear-gradient(90deg, #151c22ef, #151c2255), linear-gradient(0deg, #151c22 2%, transparent 50%); }
+.fx-hero-actions { align-items: flex-start; gap: 17px 22px; }
+.fx-hero-actions .fx-button { font-size: 12px; }
+.fx-hero-link { font-size: 11px; }
+.fx-hero-footnote { flex-wrap: wrap; gap: 14px; margin-top: 29px; font-size: 9px; }
+.fx-hero-footnote a { border-left: 0; padding-left: 0; }
+.fx-tools { margin-top: -43px; }
+.fx-tools > .fx-wrap { padding-inline: 14px; }
+.fx-tab-bar > button { flex-direction: column; padding: 18px 7px 16px; gap: 9px; font-size: 10px; line-height: 1.4; }
+.fx-tab-bar > button > .fx-icon { width: 20px; height: 20px; }
+.fx-tab-bar > button[aria-selected="true"]:after { left: 13px; right: 13px; }
+.fx-tool-panel { padding: 24px 20px 20px; }
+.fx-panel-heading { font-size: 18px; margin-bottom: 22px; }
+.fx-quick-quote { grid-template-columns: 1fr; gap: 16px; }
+.fx-quick-quote .fx-button { margin-top: 4px; }
+.fx-tool-note { flex-direction: column; gap: 12px; font-size: 10px; }
+.fx-tracking-form { grid-template-columns: 1fr; gap: 18px; }
+.fx-volume-fields { grid-template-columns: 1fr 1fr; gap: 15px; }
+.fx-volume-fields > .fx-button { min-height: 49px; padding: 12px; gap: 10px; }
+.fx-volume-result { align-items: flex-start; flex-direction: column; padding: 14px; }
+.fx-volume-result output { font-size: 13px; }
+.fx-calculator-intro { font-size: 11px; }
+.fx-route-strip > div { gap: 10px; padding-block: 25px; }
+.fx-route-strip span:not(.fx-route-line) { flex-direction: column; gap: 9px; font-size: 9px; }
+.fx-route-strip .fx-icon { width: 20px; height: 20px; }
+.fx-route-line { max-width: 15px; }
+.fx-service-grid { grid-template-columns: 1fr; }
+.fx-service-card { padding: 25px; }
+.fx-service-top { margin-bottom: 22px; }
+.fx-service-card h3 { font-size: 23px; margin-bottom: 13px; }
+.fx-service-card p { font-size: 12px; }
+.fx-service-extra { line-height: 1.7; padding-top: 22px; }
+.fx-service-extra > div { gap: 15px; }
+.fx-feature-section { padding: 44px 0 49px; }
+.fx-feature-grid { grid-template-columns: 1fr; gap: 36px; }
+.fx-feature-photo { height: 360px; }
+.fx-photo-caption { right: 13%; padding: 24px; }
+.fx-photo-caption strong { font-size: 17px; }
+.fx-feature-copy h2 { font-size: 43px; }
+.fx-feature-copy > p { font-size: 13px; }
+.fx-value-list h3 { font-size: 16px; }
+.fx-value-list p { font-size: 12px; }
+.fx-process { gap: 25px 0; }
+.fx-process li { padding: 23px 18px 0 0; }
+.fx-process li + li { padding-left: 18px; }
+.fx-process li:nth-child(3) { padding-left: 0; }
+.fx-process li:nth-child(even) { padding-right: 0; }
+.fx-process-number { top: 28px; right: 18px; }
+.fx-process li:nth-child(even) .fx-process-number { right: 0; }
+.fx-process li > .fx-icon { width: 26px; height: 26px; margin-bottom: 22px; }
+.fx-process h3 { font-size: 16px; line-height: 1.35; }
+.fx-process p { font-size: 11px; line-height: 1.8; }
+.fx-account-section { padding: 49px 0; }
+.fx-account-grid { grid-template-columns: 1fr; gap: 24px; }
+.fx-account-grid h2 { font-size: 47px; }
+.fx-account-grid > div > p { font-size: 13px; }
+.fx-account-options > a { padding: 22px 0; }
+.fx-account-options strong { font-size: 17px; }
+.fx-destinations { grid-template-columns: 1fr 1fr; }
+.fx-destinations > a { padding: 23px 20px; }
+.fx-destinations > a:nth-child(3n) { border-right: 1px solid var(--fx-line); }
+.fx-destinations > a:nth-child(2n) { border-right: 0; }
+.fx-destinations > a:nth-child(-n/**/+4) { border-bottom: 1px solid var(--fx-line); }
+.fx-destinations > a:last-child { border: 0; }
+.fx-destination-code { font-size: 31px; margin-bottom: 15px; }
+.fx-faq-section { padding: 48px 0; }
+.fx-faq-grid { grid-template-columns: 1fr; gap: 27px; }
+.fx-faq-grid h2 { font-size: 35px; margin-bottom: 19px; }
+.fx-faq-grid h2 br { display: none; }
+.fx-faq-list summary { font-size: 13px; padding: 20px 0; }
+}
+@media (max-width: 360px) {
+.fx-hero h1 { font-size: 51px; }
+.fx-hero-inner { min-height: 640px; }
+.fx-tab-bar > button { font-size: 9px; }
+}
+/* Home service details and the direct enquiry form. */
+.fx-home-service-toolbar { display:flex; align-items:center; justify-content:space-between; gap:20px; margin-bottom:22px; }
+.fx-home-service-toolbar > p { font-size:12px; color:var(--fx-muted); }
+.fx-home-services .fx-service-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.fx-home-services .fx-service-card { padding:25px; scroll-margin-top:110px; }
+.fx-home-services .fx-service-card h3 { font-size:21px; }
+.fx-home-services .fx-service-card p { margin-bottom:15px; }
+.fx-home-service-details { border:0; border-top:1px solid var(--fx-line); padding:15px 0; margin-top:auto; }
+.fx-home-service-details summary { display:flex; align-items:center; justify-content:space-between; gap:12px; list-style:none; font-size:11px; }
+.fx-home-service-details summary::-webkit-details-marker { display:none; }
+.fx-home-service-details summary .fx-icon { width:14px; height:14px; }
+.fx-home-service-details[open] summary .fx-icon { transform:rotate(45deg); }
+.fx-home-service-details ul { list-style:none; padding:0; margin:15px 0 0; }
+.fx-home-service-details li { display:flex; align-items:flex-start; gap:8px; padding:6px 0; font-size:11px; line-height:1.7; color:var(--fx-muted); }
+.fx-home-service-details li .fx-icon { color:var(--fx-red); width:13px; height:18px; }
+.fx-home-services .fx-service-bottom { margin-top:8px; padding-top:12px; border-top:1px solid var(--fx-line); }
+.fx-home-services .fx-service-bottom:hover { color:var(--fx-red); }
+.fx-home-quote { background:var(--fx-paper); padding:75px 0; scroll-margin-top:95px; }
+.fx-home-quote .fx-enquiry-panel { background:#fff; }
+.fx-home-quote .fx-contact-grid { padding-top:0; }
+.fx-home-quote h2 { scroll-margin-top:120px; }
+@media (max-width:1100px) { .fx-home-services .fx-service-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:680px) {
+  .fx-home-services .fx-service-grid { grid-template-columns:1fr; }
+  .fx-home-service-toolbar { align-items:stretch; flex-direction:column; gap:12px; }
+  .fx-home-service-toolbar .fx-service-search { width:100%; }
+  .fx-home-services .fx-service-card h3 { font-size:23px; }
+  .fx-home-quote { padding:45px 0; }
+}
+</style>
+{% endblock %}
+{% block content %}
+{% set selected_service = logistics_services|selectattr('id', 'equalto', request.args.get('service', ''))|first %}
+{% set quote_origin = request.args.get('origin', '')|truncate(80, true, '', 0) %}
+{% set quote_destination = request.args.get('destination', '')|truncate(80, true, '', 0) %}
+{% set quote_volume = request.args.get('volume', '')|truncate(80, true, '', 0) %}
+{% set quote_dimensions = request.args.get('dimensions', '')|truncate(160, true, '', 0) %}
+{% set quote_message %}{% if quote_origin %}Origin: {{ quote_origin }}
+{% endif %}{% if quote_destination %}Destination: {{ quote_destination }}
+{% endif %}{% if quote_volume %}Calculated cargo volume: {{ quote_volume }} CBM
+{% endif %}{% if quote_dimensions %}Packed dimensions: {{ quote_dimensions }}
+{% endif %}{% endset %}
+<section class="fx-hero" aria-labelledby="fx-hero-title">
+  <div class="fx-hero-photo"><img src="{{ url_for('static', filename='images/truck.jpg') }}" alt="A freight truck on a road through the mountains" width="1800" height="1193" fetchpriority="high"><div class="fx-photo-label"><span>BEYOND THE NEXT BORDER</span>{{ fx_icon('up-right') }}</div></div>
+  <div class="fx-wrap fx-hero-inner">
+    <div class="fx-hero-copy">
+      <div class="fx-eyebrow fx-eyebrow--light"><span class="fx-small-square"></span> YOUR BUSINESS. IN MOTION.</div>
+      <h1 id="fx-hero-title">From source.<br>To <span>doorstep.</span></h1>
+      <p>Sourcing, shipping, warehousing and customs clearance. One connected journey for your goods.</p>
+      <div class="fx-hero-actions"><a href="{{ url_for('index', _anchor='request-quote') }}" class="fx-button fx-button--red">Let’s move your cargo {{ fx_icon('up-right') }}</a><a href="{{ url_for('index', _anchor='services') }}" class="fx-hero-link">Explore our services {{ fx_icon('arrow') }}</a></div>
+      <div class="fx-hero-footnote"><span>{{ fx_icon('globe') }} Kenya & cross-border logistics</span><a href="{{ url_for('track') }}">Track a shipment {{ fx_icon('arrow') }}</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="fx-tools" id="cargo-tools" aria-label="Cargo tools">
+  <div class="fx-wrap">
+    <div class="fx-tool-card" data-fx-tabs>
+      <div class="fx-tab-bar" role="tablist" aria-label="Choose a cargo tool" hidden>
+        <button type="button" id="fx-tab-quote" role="tab" aria-controls="fx-panel-quote" aria-selected="true" data-fx-tab="quote">{{ fx_icon('document') }}<span>Request a quote</span><span class="fx-tab-number">01</span></button>
+        <button type="button" id="fx-tab-track" role="tab" aria-controls="fx-panel-track" aria-selected="false" tabindex="-1" data-fx-tab="track">{{ fx_icon('box') }}<span>Track your cargo</span><span class="fx-tab-number">02</span></button>
+        <button type="button" id="fx-tab-volume" role="tab" aria-controls="fx-panel-volume" aria-selected="false" tabindex="-1" data-fx-tab="volume">{{ fx_icon('calculator') }}<span>Cargo calculator</span><span class="fx-tab-number">03</span></button>
+      </div>
+      <div class="fx-tool-panel" id="fx-panel-quote" data-fx-panel="quote">
+        <h2 class="fx-panel-heading">Tell us what you need to move.</h2>
+        <form action="{{ url_for('index', _anchor='request-quote') }}" method="get" class="fx-quick-quote">
+          <input type="hidden" name="enquiry" value="quote">
+          <label class="fx-field" for="fx-quote-service"><span>Service required</span><select id="fx-quote-service" name="service" required><option value="">Select a service</option>{% for service in logistics_services %}<option value="{{ service.id }}">{{ service.title }}</option>{% endfor %}</select></label>
+          <label class="fx-field" for="fx-quote-origin"><span>Origin / collection point</span><input id="fx-quote-origin" name="origin" placeholder="City or country" maxlength="80" autocomplete="off"></label>
+          <label class="fx-field" for="fx-quote-destination"><span>Destination</span><input id="fx-quote-destination" name="destination" placeholder="Where is it going?" maxlength="80" autocomplete="off"></label>
+          <button class="fx-button fx-button--red" type="submit">Continue to quote {{ fx_icon('arrow') }}</button>
+        </form>
+        <div class="fx-tool-note"><span>Add your cargo and contact details in the next step.</span><a href="{{ url_for('rates') }}">Check published rates {{ fx_icon('up-right') }}</a></div>
+      </div>
+      <div class="fx-tool-panel" id="fx-panel-track" data-fx-panel="track">
+        <h2 class="fx-panel-heading">Know where your shipment stands.</h2>
+        <form action="{{ url_for('track') }}" method="get" class="fx-tracking-form"><label class="fx-field" for="fx-tracking"><span>FabsExpress tracking number</span><input id="fx-tracking" name="tracking" placeholder="Enter your tracking number" required maxlength="28" autocomplete="off" spellcheck="false" autocapitalize="characters"></label><button class="fx-button fx-button--red" type="submit">Track shipment {{ fx_icon('arrow') }}</button></form>
+        <div class="fx-tool-note"><span>See the latest recorded updates for your shipment.</span><a href="{{ url_for('dashboard') }}">View all my shipments {{ fx_icon('up-right') }}</a></div>
+      </div>
+      <div class="fx-tool-panel" id="fx-panel-volume" data-fx-panel="volume">
+        <h2 class="fx-panel-heading">Measure your cargo volume.</h2>
+        <p class="fx-calculator-intro">Enter the outside dimensions of one packed carton or pallet. Quantity applies to identical packages.</p>
+        <noscript><p class="fx-form-note">Enable JavaScript to calculate volume, or <a href="{{ url_for('index', _anchor='request-quote') }}">send your dimensions to our team</a>.</p></noscript>
+        <form class="fx-volume-form" data-fx-calculator>
+          <fieldset disabled data-fx-calc-fields><legend class="fx-sr-only">Package dimensions and quantity</legend><div class="fx-volume-fields">
+            <label class="fx-field" for="fx-length"><span>Length</span><input id="fx-length" name="length" type="number" inputmode="decimal" min="0.01" max="100000" step="0.01" placeholder="0" required></label>
+            <label class="fx-field" for="fx-width"><span>Width</span><input id="fx-width" name="width" type="number" inputmode="decimal" min="0.01" max="100000" step="0.01" placeholder="0" required></label>
+            <label class="fx-field" for="fx-height"><span>Height</span><input id="fx-height" name="height" type="number" inputmode="decimal" min="0.01" max="100000" step="0.01" placeholder="0" required></label>
+            <label class="fx-field" for="fx-unit"><span>Units</span><select id="fx-unit" name="unit"><option value="cm">Centimetres</option><option value="mm">Millimetres</option><option value="m">Metres</option></select></label>
+            <label class="fx-field" for="fx-quantity"><span>Quantity</span><input id="fx-quantity" name="quantity" type="number" inputmode="numeric" min="1" max="10000" step="1" value="1" required></label>
+            <button type="submit" class="fx-button fx-button--dark">Calculate {{ fx_icon('arrow') }}</button>
+          </div></fieldset>
+          <div class="fx-volume-result"><output data-fx-volume-result aria-live="polite" aria-atomic="true">Your total volume will appear here.</output><a class="fx-link" data-fx-volume-quote href="{{ url_for('index', _anchor='request-quote') }}" hidden>Request a quote for this cargo {{ fx_icon('arrow') }}</a></div>
+          <p class="fx-form-note">Volume is shown in cubic metres (CBM). Freight pricing also depends on weight, route and service.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="fx-route-strip"><div class="fx-wrap"><span>{{ fx_icon('sourcing') }} Source</span><span class="fx-route-line" aria-hidden="true"></span><span>{{ fx_icon('ship') }} Ship</span><span class="fx-route-line" aria-hidden="true"></span><span>{{ fx_icon('warehouse') }} Store</span><span class="fx-route-line" aria-hidden="true"></span><span>{{ fx_icon('shield') }} Clear</span><span class="fx-route-line" aria-hidden="true"></span><span>{{ fx_icon('truck') }} Deliver</span></div></div>
+
+<section id="services" class="fx-section fx-wrap fx-home-services" data-fx-services aria-labelledby="fx-services-heading">
+  <div class="fx-section-heading"><div><span class="fx-eyebrow">MORE THAN SHIPPING</span><h2 id="fx-services-heading">Every stage of your supply chain.<br><span class="fx-muted-heading">Brought together.</span></h2></div><div><p>Start with one service or let us coordinate the journey. We help turn your logistics needs into a clear plan.</p><a href="{{ url_for('index', _anchor='services') }}" class="fx-link">Explore all services {{ fx_icon('arrow') }}</a></div></div>
+  <div class="fx-home-service-toolbar"><p>Choose a service to see what we can coordinate.</p><label class="fx-service-search" hidden data-fx-search-wrap>{{ fx_icon('search') }}<span class="fx-sr-only">Search logistics services</span><input type="search" placeholder="Search services…" data-fx-service-search maxlength="80"></label></div>
+  <p class="fx-search-status fx-form-note" data-fx-service-status aria-live="polite" hidden></p>
+  <div class="fx-service-grid">
+    {% for service in logistics_services %}
+    <article class="fx-service-card" id="{{ service.id }}" data-fx-service-card data-fx-keywords="{{ logistics_search_terms.get(service.id, '') }}">
+      <div class="fx-service-top"><span class="fx-service-icon">{{ fx_icon(service.icon) }}</span><span class="fx-service-number">0{{ loop.index }}</span></div>
+      <span class="fx-eyebrow">{{ service.tag }}</span><h3>{{ service.title }}</h3><p>{{ service.short }} {{ service.description.split('. ')[0].rstrip('.') }}.</p>
+      <details class="fx-home-service-details"><summary>What we coordinate {{ fx_icon('plus') }}</summary><ul>{% for point in service.points %}<li>{{ fx_icon('check') }}<span>{{ point }}</span></li>{% endfor %}</ul></details>
+      <a class="fx-service-bottom" href="{{ url_for('index', service=service.id, _anchor='request-quote') }}">Request a quote <span>{{ fx_icon('up-right') }}</span></a>
+    </article>
+    {% endfor %}
+  </div>
+  <div class="fx-no-results" data-fx-no-results hidden><h3>No matching services.</h3><p>Try “shipping”, “warehouse” or “customs”, or tell us what you need in the enquiry form.</p><button type="button" class="fx-button fx-button--dark" data-fx-search-clear>Show all services</button></div>
+  <div class="fx-service-extra"><span>One service or a complete logistics plan.</span><a class="fx-link" href="#request-quote">Discuss your requirements {{ fx_icon('arrow') }}</a></div>
+</section>
+
+<section class="fx-feature-section" aria-labelledby="fx-connected-heading"><div class="fx-wrap fx-feature-grid">
+  <div class="fx-feature-photo"><img src="{{ url_for('static', filename='images/warehouse.jpg') }}" alt="Warehouse aisles holding packed stock" width="900" height="1100" loading="lazy"><div class="fx-photo-caption">{{ fx_icon('warehouse') }}<span>FROM GOODS RECEIVED<br><strong>To the next destination.</strong></span></div></div>
+  <div class="fx-feature-copy"><span class="fx-eyebrow">BUILT AROUND YOUR BUSINESS</span><h2 id="fx-connected-heading">Your goods.<br>One coordinated<br><span class="fx-red-text">journey.</span></h2><p>Purchasing, storage and transport work better when they work together. Bring us the requirement. We’ll help you work through the details.</p>
+    <div class="fx-value-list"><div><span>01</span><div><h3>A plan before the move</h3><p>Discuss cargo, routing, handling and the services you need.</p></div></div><div><span>02</span><div><h3>Clarity at each stage</h3><p>Keep booking details, shipment documents and recorded updates together.</p></div></div><div><span>03</span><div><h3>Support along the way</h3><p>Contact the team about sourcing, clearance, storage or delivery.</p></div></div></div>
+    <a class="fx-button fx-button--dark" href="{{ url_for('index', _anchor='request-quote') }}">Discuss your requirements {{ fx_icon('up-right') }}</a>
+  </div>
+</div></section>
+
+<section class="fx-section fx-wrap" aria-labelledby="fx-process-heading"><div class="fx-section-heading"><div><span class="fx-eyebrow">A CLEAR WAY FORWARD</span><h2 id="fx-process-heading">From your first enquiry.<br>To your final delivery.</h2></div><a class="fx-link" href="{{ url_for('guide') }}">Preparing your cargo {{ fx_icon('arrow') }}</a></div>
+  <ol class="fx-process"><li><span class="fx-process-number">01</span>{{ fx_icon('document') }}<h3>Tell us what you need</h3><p>Share your product or cargo details, locations and preferred timing.</p></li><li><span class="fx-process-number">02</span>{{ fx_icon('sourcing') }}<h3>Agree on the plan</h3><p>Review the proposed services, confirmed availability and quotation.</p></li><li><span class="fx-process-number">03</span>{{ fx_icon('truck') }}<h3>Get things moving</h3><p>Coordinate purchasing, collection, storage or shipping with our team.</p></li><li><span class="fx-process-number">04</span>{{ fx_icon('check') }}<h3>Follow through</h3><p>Check recorded shipment milestones and confirm the delivery arrangements.</p></li></ol>
+</section>
+
+<section class="fx-account-section"><div class="fx-wrap fx-account-grid"><div><span class="fx-eyebrow fx-eyebrow--light">YOUR SHIPMENTS, ORGANISED</span><h2>Less chasing.<br>More visibility.</h2><p>Your FabsExpress account brings bookings, payment records, documents and shipment updates into one place.</p><a class="fx-button fx-button--red" href="{{ url_for('dashboard') if current_user.is_authenticated else url_for('auth.register') }}">{{ 'Open my dashboard' if current_user.is_authenticated else 'Create your account' }} {{ fx_icon('up-right') }}</a></div><div class="fx-account-options"><a href="{{ url_for('ship') }}"><span class="fx-outline-icon">{{ fx_icon('box') }}</span><span><strong>Book & manage</strong><small>Create a shipment and keep its details together.</small></span>{{ fx_icon('arrow') }}</a><a href="{{ url_for('track') }}"><span class="fx-outline-icon">{{ fx_icon('pin') }}</span><span><strong>Track & follow</strong><small>See recorded milestones and available location updates.</small></span>{{ fx_icon('arrow') }}</a><a href="{{ url_for('dashboard') }}"><span class="fx-outline-icon">{{ fx_icon('document') }}</span><span><strong>Find your documents</strong><small>Access shipment labels, invoices and payment records.</small></span>{{ fx_icon('arrow') }}</a></div></div></section>
+
+<section class="fx-section fx-wrap" aria-labelledby="fx-routes-heading"><div class="fx-section-heading"><div><span class="fx-eyebrow">KENYA. THE REGION. YOUR NEXT MARKET.</span><h2 id="fx-routes-heading">Where do you need to go?</h2></div><p>Explore local and regional routes, or tell us about your international shipment.</p></div><div class="fx-destinations">{% for code, label in [('KE','Kenya'),('UG','Uganda'),('TZ','Tanzania'),('RW','Rwanda'),('BI','Burundi'),('ZM','Zambia')] %}<a href="{{ url_for('index', service='domestic' if code == 'KE' else 'regional', destination=label, _anchor='request-quote') }}"><span class="fx-destination-code">{{ code }}</span><strong>{{ label }}</strong>{{ fx_icon('up-right') }}</a>{% endfor %}</div><p class="fx-form-note">Routes, transit times and handling requirements are confirmed for your cargo before booking.</p></section>
+
+
+<section class="fx-home-quote" id="request-quote" aria-labelledby="fx-home-quote-heading">
+  <div class="fx-wrap">
+    <div class="fx-section-heading"><div><span class="fx-eyebrow">LET’S PLAN YOUR NEXT MOVE</span><h2 id="fx-home-quote-heading">Tell us what you need.<br>We’ll work out the details.</h2></div><p>Share your requirements. Our operations team will review the service, route, handling and pricing.</p></div>
+    <div class="fx-contact-grid">
+      <section class="fx-enquiry-panel" aria-labelledby="fx-enquiry-heading">
+        <div class="fx-enquiry-heading"><div><span class="fx-eyebrow">REQUEST A QUOTE</span><h2 id="fx-enquiry-heading">{{ selected_service.title if selected_service else 'Start your logistics enquiry.' }}</h2></div><span class="fx-service-icon">{{ fx_icon(selected_service.icon if selected_service else 'mail') }}</span></div>
+        <p class="fx-form-intro">Complete the details below. A request reference appears after your message is received.</p>
+        <form action="{{ url_for('support') }}" method="post" data-fx-enquiry>
+          {{ csrf() }}
+          <div class="fx-form-grid">
+            <label class="fx-field" for="fx-contact-name"><span>Your name *</span><input id="fx-contact-name" name="name" autocomplete="name" required minlength="2" maxlength="100" value="{{ current_user.name if current_user.is_authenticated else '' }}"></label>
+            <label class="fx-field" for="fx-contact-email"><span>Email address *</span><input id="fx-contact-email" name="email" type="email" autocomplete="email" required maxlength="254" value="{{ current_user.email if current_user.is_authenticated else '' }}"></label>
+          </div>
+          <label class="fx-field" for="fx-contact-subject"><span>Service required *</span><select id="fx-contact-subject" name="subject" required><option value="Quote request: Logistics services">Help me plan my logistics</option>{% for service in logistics_services %}<option value="Quote request: {{ service.title }}"{% if selected_service and service.id == selected_service.id %} selected{% endif %}>{{ service.title }}</option>{% endfor %}</select></label>
+          <label class="fx-field" for="fx-contact-message"><span>Cargo details & requirements *</span><textarea id="fx-contact-message" name="message" rows="9" required minlength="10" maxlength="5000" aria-describedby="fx-message-help fx-message-count" placeholder="{{ selected_service.brief if selected_service else 'Tell us the goods, quantity, origin, destination, packed dimensions, weight and preferred date.' }}">{{ quote_message|trim }}</textarea></label>
+          <div class="fx-message-meta"><p id="fx-message-help">For sourcing, include product specifications and quantity. For storage, include the location and expected duration.</p><span id="fx-message-count" data-fx-message-count></span></div>
+          <div class="fx-form-submit"><button class="fx-button fx-button--red" type="submit">Send quote request {{ fx_icon('arrow') }}</button><p>Your details are used to respond to this enquiry.<br><a href="{{ url_for('privacy') }}">Read our privacy policy</a>.</p></div>
+        </form>
+      </section>
+      <aside class="fx-contact-aside">
+        <section class="fx-next-steps"><span class="fx-eyebrow fx-eyebrow--light">WHAT HAPPENS NEXT</span><h2>A clear way forward.</h2><ol><li><span>01</span><div><h3>Keep your reference</h3><p>Your enquiry is recorded for the operations team.</p></div></li><li><span>02</span><div><h3>Review the details</h3><p>The team reviews your requirements and follows up using your email address.</p></div></li><li><span>03</span><div><h3>Agree on the plan</h3><p>Confirm the available services, arrangements and quotation before proceeding.</p></div></li></ol></section>
+        <a class="fx-track-help" href="{{ url_for('track') }}">{{ fx_icon('box') }}<span><strong>Already have a shipment?</strong><small>Check the latest recorded updates.</small></span>{{ fx_icon('arrow') }}</a>
+        {% if company.SUPPORT_EMAIL or company.SUPPORT_PHONE %}<div class="fx-contact-details"><h2>Prefer to talk?</h2>{% if company.SUPPORT_EMAIL %}<a href="mailto:{{ company.SUPPORT_EMAIL }}">{{ fx_icon('mail') }}<span>{{ company.SUPPORT_EMAIL }}</span></a>{% endif %}{% if company.SUPPORT_PHONE %}<a href="tel:{{ company.SUPPORT_PHONE|replace(' ', '') }}">{{ fx_icon('phone') }}<span>{{ company.SUPPORT_PHONE }}</span></a>{% endif %}</div>{% endif %}
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="fx-faq-section"><div class="fx-wrap fx-faq-grid"><div><span class="fx-eyebrow">BEFORE YOU GET STARTED</span><h2>A few helpful<br>answers.</h2><p>Need help with a specific shipment?</p><a class="fx-link" href="{{ url_for('support') }}">Speak to our team {{ fx_icon('arrow') }}</a></div><div class="fx-faq-list">
+  <details><summary>Can you source products as well as ship them? {{ fx_icon('plus') }}</summary><p>Yes. Share the product specifications, quantity, target budget and timing. Our team can discuss sourcing, procurement coordination and the onward logistics you need.</p></details>
+  <details><summary>What should I include in a quote request? {{ fx_icon('plus') }}</summary><p>Include the service you need, origin and destination, goods description, quantity, packed dimensions, weight and cargo-ready date. For storage, also include the location and expected duration.</p></details>
+  <details><summary>Can you help with warehousing and customs clearance? {{ fx_icon('plus') }}</summary><p>Yes. Request warehousing, fulfilment or clearance support on its own or as part of a wider shipping plan. The team will confirm the arrangements and requirements for your goods.</p></details>
+  <details><summary>How do I track my shipment? {{ fx_icon('plus') }}</summary><p>Use your FabsExpress tracking number to view the latest recorded milestones. Vehicle location is shown when an active GPS feed is available for the shipment.</p></details>
+  <details><summary>How are freight charges worked out? {{ fx_icon('plus') }}</summary><p>Pricing depends on the route, service, packed dimensions, weight and handling needs. Use the rate tool for available published tariffs, or request a tailored quotation for your cargo.</p></details>
+</div></div></section>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script nonce="{{ nonce }}">
+// Homepage tabs and cargo calculator. Booking and tracking use the existing Flask routes.
+(() => {
+  'use strict';
+  document.querySelectorAll('[data-fx-tabs]').forEach((group) => {
+    const tabs = [...group.querySelectorAll('[data-fx-tab]')];
+    const panels = [...group.querySelectorAll('[data-fx-panel]')];
+    const tabList = group.querySelector('[role="tablist"]');
+    if (!tabs.length || !tabList) return;
+
+    const activate = (selected, focus = false) => {
+      tabs.forEach((tab) => {
+        const active = tab === selected;
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+      });
+      panels.forEach((panel) => {
+        panel.hidden = panel.dataset.fxPanel !== selected.dataset.fxTab;
+        panel.setAttribute('role', 'tabpanel');
+        const tab = tabs.find((item) => item.dataset.fxTab === panel.dataset.fxPanel);
+        if (tab) panel.setAttribute('aria-labelledby', tab.id);
+        panel.tabIndex = 0;
+      });
+      if (focus) selected.focus();
+    };
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => activate(tab));
+      tab.addEventListener('keydown', (event) => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+        event.preventDefault();
+        let next = index;
+        if (event.key === 'Home') next = 0;
+        if (event.key === 'End') next = tabs.length - 1;
+        if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+        if (event.key === 'ArrowLeft') next = (index + tabs.length - 1) % tabs.length;
+        activate(tabs[next], true);
+      });
+    });
+
+    group.classList.add('fx-enhanced');
+    tabList.hidden = false;
+    const requested = new URLSearchParams(window.location.search).get('tool');
+    activate(tabs.find((tab) => tab.dataset.fxTab === requested) || tabs[0]);
+  });
+
+  document.querySelectorAll('[data-fx-calculator]').forEach((form) => {
+    const fields = form.querySelector('[data-fx-calc-fields]');
+    const output = form.querySelector('[data-fx-volume-result]');
+    const quote = form.querySelector('[data-fx-volume-quote]');
+    if (!fields || !output || !quote) return;
+    fields.disabled = false;
+    const quoteBase = quote.href;
+
+    form.addEventListener('input', () => {
+      output.textContent = 'Calculate to see the volume for these dimensions.';
+      quote.hidden = true;
+      quote.href = quoteBase;
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      const data = new FormData(form);
+      const dimensions = ['length', 'width', 'height'].map((key) => Number(data.get(key)));
+      const quantity = Number(data.get('quantity'));
+      const unit = data.get('unit');
+      const factor = { cm: 0.01, mm: 0.001, m: 1 }[unit];
+      if (!factor || !dimensions.every((value) => Number.isFinite(value) && value > 0) ||
+          !Number.isInteger(quantity) || quantity < 1 || quantity > 10000) {
+        output.textContent = 'Enter valid dimensions and a whole-number quantity.';
+        quote.hidden = true;
+        return;
+      }
+
+      const total = dimensions.reduce((volume, value) => volume * value * factor, 1) * quantity;
+      if (!Number.isFinite(total) || total <= 0) {
+        output.textContent = 'Check the dimensions and try again.';
+        quote.hidden = true;
+        return;
+      }
+      const formatted = total < 0.000001 ? '< 0.000001' : total.toLocaleString('en-KE', { maximumFractionDigits: 6 });
+      output.textContent = `${formatted} m³ (CBM) · ${quantity.toLocaleString('en-KE')} ${quantity === 1 ? 'package' : 'packages'}`;
+      const link = new URL(quoteBase);
+      link.searchParams.set('volume', Number(total.toPrecision(12)).toString());
+      link.searchParams.set('dimensions', `${dimensions.join(' × ')} ${unit} × ${quantity} ${quantity === 1 ? 'package' : 'packages'}`);
+      quote.href = link.toString();
+      quote.hidden = false;
+    });
+  });
+
+
+})();
+</script>
 {% endblock %}
